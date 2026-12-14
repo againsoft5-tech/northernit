@@ -109,8 +109,8 @@ export function Header() {
         <div className="wrap flex h-[72px] items-center gap-4 lg:gap-8">
           <button className="lg:hidden -ml-1 p-2" onClick={() => setMobile(true)} aria-label="Menu"><Menu size={22} /></button>
           <Logo light />
-          <div className="hidden lg:block flex-1 max-w-[640px]"><SearchBox /></div>
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <div className="hidden lg:block flex-1 max-w-[640px] mx-auto"><SearchBox /></div>
+          <div className="ml-auto lg:ml-0 flex items-center gap-1 sm:gap-2">
             <button onClick={() => setMsearch((v) => !v)} className="p-2.5 hover:text-signal lg:hidden" aria-label="Search" aria-expanded={msearch}>{msearch ? <X size={22} /> : <Icon name="search" className="!w-[22px] !h-[22px]" />}</button>
             <Link href="/offers" className="relative p-2.5 text-signal hover:text-white hidden lg:block" aria-label="Offers" title="Offers"><Icon name="fire" className="!w-[22px] !h-[22px] offer-blink" /></Link>
             <Link href="/compare" className="relative p-2.5 hover:text-signal hidden lg:block" aria-label="Compare"><Icon name="compare" className="!w-[22px] !h-[22px]" /><Badge n={compare.length} /></Link>
