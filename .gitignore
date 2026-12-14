@@ -1,0 +1,9 @@
+node_modules
+.next
+
+/data/submissions
+/data/questions
+
+tsconfig.tsbuildinfo
+next-env.d.ts
+.env*
