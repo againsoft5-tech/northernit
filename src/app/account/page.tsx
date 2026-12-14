@@ -26,9 +26,14 @@ export default function Page() {
         <form onSubmit={(e) => { e.preventDefault(); const d = new FormData(e.currentTarget); setUser(String(d.get("name") || d.get("phone"))); }} className="bg-white border-[1.5px] border-ink p-7 self-start">
           <div className="flex border-b border-line mb-5">{(["login", "register"] as const).map((m) => (<button type="button" key={m} onClick={() => setMode(m)} className={`flex-1 pb-3 -mb-px font-display text-lg font-bold capitalize border-b-[3px] ${mode === m ? "border-signal" : "border-transparent text-mute"}`}>{m === "login" ? "Sign in" : "Create account"}</button>))}</div>
           <div className="space-y-3">
-            {mode === "register" && <input required name="name" className="field" placeholder="Full name" />}
-            <input required name="phone" className="field" placeholder="Mobile number or email" />
-            <input required type="password" className="field" placeholder="Password" />
+            {mode === "register" ? (<>
+              <input required name="name" className="field" placeholder="Full name" autoComplete="name" />
+              <input required name="email" type="email" className="field" placeholder="Email address" autoComplete="email" />
+              <input required name="phone" type="tel" inputMode="tel" pattern="01[0-9]{9}" title="11-digit mobile number, e.g. 01718521216" className="field" placeholder="Mobile number (01XXXXXXXXX)" autoComplete="tel" />
+            </>) : (
+              <input required name="phone" className="field" placeholder="Mobile number or email" autoComplete="username" />
+            )}
+            <input required type="password" name="password" className="field" placeholder="Password" autoComplete={mode === "login" ? "current-password" : "new-password"} />
           </div>
           <button className="btn w-full mt-5 !h-12">{mode === "login" ? "Sign in" : "Create account"}</button>
           {mode === "login" && <button type="button" className="text-sm underline mt-3 block mx-auto">Forgot password?</button>}
