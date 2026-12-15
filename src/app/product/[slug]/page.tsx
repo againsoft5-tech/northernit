@@ -27,7 +27,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       <ProductView p={p} />
       <section className="wrap mt-20">
         <h2 className="font-display text-3xl font-bold mb-6">You might also look at</h2>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">{related.map((r) => (<ProductCard key={r.id} p={r} />))}</div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">{related.map((r) => (<ProductCard key={r.id} p={r} />))}</div>
       </section>
     </>
   );

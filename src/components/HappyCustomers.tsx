@@ -32,7 +32,7 @@ export function HappyCustomers() {
         </ul>
       </div>
 
-      <ScrollRail>
+      <ScrollRail auto>
         {customers.map((c, i) => {
           const p = byId(c.pid)!;
           return (

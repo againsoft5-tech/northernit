@@ -29,7 +29,7 @@ const when = ["2 weeks ago", "a month ago", "a month ago", "2 months ago", "3 mo
 
 export function GoogleReviews() {
   return (
-    <section className="wrap mt-20">
+    <section id="reviews" className="wrap mt-20 scroll-mt-32">
       <div className="bg-white border border-line rounded-[10px] p-5 md:p-7">
         <div className="flex flex-col md:flex-row md:items-center gap-5 md:gap-8 pb-6 border-b border-line-2">
           <div className="flex items-center gap-4">
@@ -52,7 +52,7 @@ export function GoogleReviews() {
         </div>
 
         <div className="mt-6">
-          <ScrollRail>
+          <ScrollRail auto>
             {reviewsData.map((r, i) => (
               <figure key={r.name} className="snap-start shrink-0 w-[86%] sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-48px)/4)] bg-[#f8f9fa] rounded-[10px] p-5 flex flex-col">
                 <div className="flex items-start gap-3">

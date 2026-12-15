@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 export type IconName =
   | "cart" | "account" | "search" | "compare" | "message" | "phone" | "gift" | "fire" | "track" | "pc"
   | "facebook" | "instagram" | "whatsapp" | "youtube" | "tiktok" | "linkedin" | "email"
-  | "emi" | "left-arrow" | "right-arrow" | "heart" | "heart-fill" | "share";
+  | "laptop-search" | "emi" | "left-arrow" | "right-arrow" | "heart" | "heart-fill" | "share";
 
 export function Icon({ name, className = "", size }: { name: IconName; className?: string; size?: number }) {
   const style = { "--src": `url(/icons/${name}.svg)`, ...(size ? { width: size, height: size } : {}) } as CSSProperties;

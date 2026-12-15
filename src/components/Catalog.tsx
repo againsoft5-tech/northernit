@@ -108,10 +108,10 @@ function Inner({ title, intro, use, brand }: { title: string; intro?: string; us
       <div className="grid lg:grid-cols-[250px_1fr] gap-10 mt-6">
         <aside className="hidden lg:block">{panel}</aside>
         <section>
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3 flex-1 min-w-0">
+          <div className="max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-3 sm:flex items-center justify-between gap-3 flex-wrap">
+            <div className="max-sm:contents flex items-center gap-3 flex-1 min-w-0">
               <button onClick={() => setOpen(true)} className="lg:hidden btn btn-line btn-sm shrink-0"><SlidersHorizontal size={15} /> Filters</button>
-              <div className="relative flex-1 max-w-[420px]">
+              <div className="relative flex-1 max-w-[420px] max-sm:order-3 max-sm:col-span-2 max-sm:max-w-none">
                 <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-mute pointer-events-none" />
                 <input
                   value={query}
@@ -124,9 +124,9 @@ function Inner({ title, intro, use, brand }: { title: string; intro?: string; us
               </div>
               <span className="text-sm text-ink-2 whitespace-nowrap hidden sm:block"><b>{list.length}</b> {list.length === 1 ? "laptop" : "laptops"}</span>
             </div>
-            <label className="flex items-center gap-2 text-sm shrink-0">
+            <label className="flex items-center gap-2 text-sm shrink-0 max-sm:order-2">
               <span className="text-mute hidden sm:inline">Sort</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value)} className="field !h-10 !w-auto pr-8">
+              <select value={sort} onChange={(e) => setSort(e.target.value)} className="field !h-10 !w-auto max-sm:!w-full pr-8">
                 <option value="featured">Featured</option><option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Top rated</option>
               </select>
             </label>
@@ -143,7 +143,7 @@ function Inner({ title, intro, use, brand }: { title: string; intro?: string; us
               <p className="text-mute mt-2">Loosen the price or clear a spec filter.</p>
             </div>
           ) : (
-            <div className="mt-5 grid grid-cols-2 xl:grid-cols-3 gap-3 md:gap-5">{list.map((p) => (<ProductCard key={p.id} p={p} />))}</div>
+            <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">{list.map((p) => (<ProductCard key={p.id} p={p} />))}</div>
           )}
         </section>
       </div>

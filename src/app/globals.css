@@ -146,3 +146,7 @@ button:disabled,
 .offer-blink { --flash-alt: #fff; animation: offerFlash 1.2s steps(1, end) infinite; }
 .offer-blink-dark { --flash-alt: #081621; }
 @media (prefers-reduced-motion: reduce) { .offer-blink { animation: none; color: #ef4a23; } }
+
+
+/* hide the bottom tab bar while the slide-out menu is open so it never covers the menu */
+body[data-menu-open] .mobile-nav { display: none; }

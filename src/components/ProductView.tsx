@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { Check, ShieldCheck, Truck, RotateCcw, Star } from "lucide-react";
+import { useRef, useState } from "react";
+import { Check, ShieldCheck, Truck, RotateCcw, Star, ZoomIn } from "lucide-react";
 import { Icon } from "./Icon";
 import { LaptopArt } from "./LaptopArt";
 import { ProductArt } from "./ProductArt";
@@ -24,6 +24,23 @@ export function ProductView({ p }: { p: Product }) {
   const [pos, setPos] = useState({ x: 0, y: 0, w: 0, h: 0 });
   const ZOOM = 2.5;
   const lens = { x: Math.min(Math.max(pos.x, pos.w / ZOOM / 2), pos.w - pos.w / ZOOM / 2), y: Math.min(Math.max(pos.y, pos.h / ZOOM / 2), pos.h - pos.h / ZOOM / 2) };
+  // Touch / small screens: tap the photo to zoom in, drag to look around, tap again to zoom out.
+  const TZ = 2.6;
+  const box = useRef<HTMLDivElement>(null);
+  const art = useRef<HTMLDivElement>(null);
+  const drag = useRef({ id: -1, sx: 0, sy: 0, ox: 0, oy: 0, moved: false });
+  const [mz, setMz] = useState(false);
+  const [off, setOff] = useState({ x: 0, y: 0 });
+  const small = () => window.matchMedia("(max-width: 1023px)").matches;
+  const clamp = (x: number, y: number) => {
+    const r = box.current?.getBoundingClientRect();
+    const c = art.current;
+    if (!r || !c) return { x, y };
+    // the zoomed photo must keep covering the frame: limit = half of (zoomed size - frame size)
+    const mx = Math.max(0, (TZ * c.offsetWidth - r.width) / 2), my = Math.max(0, (TZ * c.offsetHeight - r.height) / 2);
+    return { x: Math.max(-mx, Math.min(mx, x)), y: Math.max(-my, Math.min(my, y)) };
+  };
+  const pick = (i: number) => { setShot(i); setMz(false); setOff({ x: 0, y: 0 }); };
   const [rv, setRv] = useState({ stars: 5, name: "", text: "" });
   const [sent, setSent] = useState(false);
   const [rvOpen, setRvOpen] = useState(false);
@@ -57,7 +74,34 @@ export function ProductView({ p }: { p: Product }) {
         <div className="lg:sticky lg:top-[150px] self-start relative z-30">
           <div className="relative">
             <div
+              ref={box}
               className="bg-white border border-line relative overflow-hidden px-8 py-10 lg:cursor-crosshair"
+              style={{ touchAction: mz ? "none" : "pan-y" }}
+              onPointerDown={(e) => {
+                if (!small()) return;
+                drag.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: off.x, oy: off.y, moved: false };
+                if (mz) e.currentTarget.setPointerCapture(e.pointerId);
+              }}
+              onPointerMove={(e) => {
+                const d = drag.current;
+                if (!small() || d.id !== e.pointerId || !mz) return;
+                const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+                if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
+                setOff(clamp(d.ox + dx, d.oy + dy));
+              }}
+              onPointerUp={(e) => {
+                const d = drag.current;
+                if (!small() || d.id !== e.pointerId) return;
+                d.id = -1;
+                if (d.moved) return;
+                if (mz) { setMz(false); setOff({ x: 0, y: 0 }); return; }
+                // zoom in around the tapped point
+                const r = e.currentTarget.getBoundingClientRect();
+                const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+                setMz(true);
+                setOff(clamp(-dx * TZ, -dy * TZ));
+              }}
+              onPointerCancel={() => { drag.current.id = -1; }}
               onMouseEnter={() => setZoom(true)}
               onMouseLeave={() => setZoom(false)}
               onMouseMove={(e) => {
@@ -65,7 +109,10 @@ export function ProductView({ p }: { p: Product }) {
                 setPos({ x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height });
               }}
             >
-              <ProductArt p={p} idx={shot} className="w-full h-auto" />
+              <div ref={art} style={{ transform: `translate(${off.x}px, ${off.y}px) scale(${mz ? TZ : 1})`, transition: drag.current.id === -1 ? "transform .25s ease" : "none", willChange: "transform" }}>
+                <ProductArt p={p} idx={shot} className="w-full h-auto select-none pointer-events-none" />
+              </div>
+              <span aria-hidden className="lg:hidden absolute right-2 bottom-2 inline-flex items-center gap-1.5 bg-[rgba(8,22,33,.38)] backdrop-blur-md backdrop-saturate-150 border border-white/40 shadow-[0_4px_14px_rgba(8,22,33,.18),inset_0_1px_0_rgba(255,255,255,.35)] text-white text-[12px] font-semibold px-3 py-1.5 rounded-full pointer-events-none"><ZoomIn size={14} />{mz ? "Drag to move · tap to reset" : "Tap to zoom"}</span>
               {p.badge && <span className="absolute left-0 top-4 bg-ink text-white text-xs font-semibold px-3 py-1 pointer-events-none">{p.badge}</span>}
               {zoom && pos.w > 0 && (
                 <span aria-hidden className="hidden lg:block absolute pointer-events-none bg-ink/10 border border-ink/30" style={{ width: pos.w / ZOOM, height: pos.h / ZOOM, left: lens.x - pos.w / ZOOM / 2, top: lens.y - pos.h / ZOOM / 2 }} />
@@ -81,7 +128,7 @@ export function ProductView({ p }: { p: Product }) {
           </div>
           <div className="grid grid-cols-4 gap-2 mt-2">
             {Array.from({ length: Math.min(4, p.images?.length ?? 4) }, (_, i) => i).map((i) => (
-              <button key={i} onClick={() => setShot(i)} className={`bg-white p-2 border-[1.5px] ${shot === i ? "border-ink" : "border-line"}`} aria-label={`View ${i + 1}`}>
+              <button key={i} onClick={() => pick(i)} className={`bg-white p-2 border-[1.5px] ${shot === i ? "border-ink" : "border-line"}`} aria-label={`View ${i + 1}`}>
                 <ProductArt p={p} idx={i} className="w-full h-auto" />
               </button>
             ))}

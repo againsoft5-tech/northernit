@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Icon } from "./Icon";
 import { Range } from "./Range";
@@ -32,7 +33,7 @@ export function HeroSlider() {
           <button key={k} onClick={() => setI(k)} aria-label={`Slide ${k + 1}`} className={`h-[3px] transition-all ${k === i ? "w-10 bg-ink" : "w-5 bg-ink/30"}`} />
         ))}
       </div>
-      <div className="absolute right-3 bottom-3 flex z-10">
+      <div className="absolute right-3 bottom-3 hidden sm:flex z-10">
         <button onClick={() => setI((i + slides.length - 1) % slides.length)} aria-label="Previous" className="h-9 w-9 grid place-items-center bg-white/70 hover:bg-ink hover:text-white border border-ink/20"><Icon name="left-arrow" /></button>
         <button onClick={() => setI((i + 1) % slides.length)} aria-label="Next" className="h-9 w-9 grid place-items-center bg-white/70 hover:bg-ink hover:text-white border border-ink/20 border-l-0"><Icon name="right-arrow" /></button>
       </div>
@@ -46,26 +47,42 @@ export function FinderTeaser() {
   const [budget, setBudget] = useState(90000);
   const uses = [["student", "Study"], ["gaming", "Gaming"], ["freelancer", "Creative work"], ["business", "Office"], ["ultrabook", "Travel light"]];
   const match = products.filter((p) => p.uses.includes(use as Product["uses"][number]) && p.price <= budget).length;
+  const chips = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(true);
+  const check = () => { const e = chips.current; if (e) setMore(e.scrollLeft + e.clientWidth < e.scrollWidth - 4); };
+  useEffect(() => { check(); window.addEventListener("resize", check); return () => window.removeEventListener("resize", check); }, []);
   return (
-    <div className="bg-ink text-white p-7 md:p-10 grid md:grid-cols-[1fr_1.1fr] gap-10 items-center">
+    <div className="bg-ink text-white p-7 md:p-10 grid grid-cols-[minmax(0,1fr)] md:grid-cols-[1fr_1.1fr] gap-10 items-center">
       <div>
         <div className="eyebrow !text-gold">Laptop Finder</div>
         <h2 className="mt-3 font-display text-4xl md:text-[clamp(1.9375rem,_1.6196rem_+_1.413vw,_2.75rem)] font-bold leading-[1.05]">Don’t know what to buy? Answer two questions.</h2>
         <p className="mt-4 text-white/65 max-w-[44ch]">We’ll rank our stock by what matters for your use and show why each laptop made the list.</p>
       </div>
-      <div className="bg-white text-ink p-6">
+      <div className="bg-white text-ink p-6 min-w-0">
         <div className="eyebrow">1 · What will you mainly do?</div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {uses.map(([k, l]) => (
-            <button key={k} onClick={() => setUse(k)} className={`px-3.5 h-10 border-[1.5px] text-sm font-semibold ${use === k ? "bg-ink text-white border-ink" : "border-line hover:border-ink"}`}>{l}</button>
-          ))}
+        <div className="relative mt-3 max-sm:-mx-6">
+          <div ref={chips} onScroll={check} className="flex gap-2 no-scrollbar max-sm:overflow-x-auto max-sm:px-6 sm:flex-wrap">
+            {uses.map(([k, l]) => (
+              <button key={k} onClick={() => setUse(k)} className={`px-3.5 h-10 shrink-0 whitespace-nowrap border-[1.5px] text-sm font-semibold ${use === k ? "bg-ink text-white border-ink" : "border-line hover:border-ink"}`}>{l}</button>
+            ))}
+          </div>
+          {more && (
+            <button
+              type="button"
+              aria-label="More options"
+              onClick={() => chips.current?.scrollBy({ left: 140, behavior: "smooth" })}
+              className="sm:hidden absolute right-0 top-0 h-10 w-12 flex items-center justify-end pr-2 bg-gradient-to-l from-white from-45% to-transparent text-signal"
+            >
+              <ChevronRight size={22} strokeWidth={2.6} />
+            </button>
+          )}
         </div>
         <div className="eyebrow mt-6">2 · Budget up to <b className="text-ink text-sm font-sans">{formatBDT(budget)}</b></div>
         <Range min={40000} max={350000} step={5000} value={budget} onChange={setBudget} label="Budget" className="mt-3" />
         <div className="flex justify-between text-xs text-mute font-mono"><span>৳40k</span><span>৳350k</span></div>
-        <div className="mt-5 flex items-center justify-between gap-3">
-          <span className="text-sm text-ink-2"><b>{match}</b> {match === 1 ? "laptop fits" : "laptops fit"}</span>
-          <button className="btn btn-signal" onClick={() => router.push(`/laptop-finder?use=${use}&budget=${budget}`)}>Show my matches <Icon name="right-arrow" /></button>
+        <div className="mt-5 flex items-center justify-between gap-3 max-sm:flex-col max-sm:items-stretch">
+          <span className="text-sm text-ink-2 max-sm:text-center"><b>{match}</b> {match === 1 ? "laptop fits" : "laptops fit"}</span>
+          <button className="btn btn-signal max-sm:w-full" onClick={() => router.push(`/laptop-finder?use=${use}&budget=${budget}`)}>Show my matches <Icon name="right-arrow" /></button>
         </div>
       </div>
     </div>

@@ -65,9 +65,9 @@ export function ProductCard({ p }: { p: Product }) {
           <Stars value={p.rating} /> <span>{p.rating.toFixed(1)}</span><span>({p.reviews})</span>
         </div>
         <div className="mt-auto pt-4">
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-[clamp(1.2188rem,_1.1576rem_+_0.272vw,_1.375rem)] font-bold">{formatBDT(p.price)}</span>
-            {p.oldPrice && <span className="text-sm text-mute line-through">{formatBDT(p.oldPrice)}</span>}
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0">
+            <span className="font-display text-[clamp(1.2188rem,_1.1576rem_+_0.272vw,_1.375rem)] font-bold whitespace-nowrap">{formatBDT(p.price)}</span>
+            {p.oldPrice && <span className="text-sm text-mute line-through whitespace-nowrap">{formatBDT(p.oldPrice)}</span>}
           </div>
           <div className="text-xs text-mute mt-0.5">EMI from <b className="text-ink-2">{formatBDT(emiMonthly(p.price, 12))}</b>/mo</div>
           <button

@@ -49,7 +49,7 @@ function SearchBox({ onDone }: { onDone?: () => void }) {
         <button className="w-12 grid place-items-center bg-signal text-white hover:bg-signal-dk transition-colors" aria-label="Search"><Icon name="search" /></button>
       </form>
       {open && hits.length > 0 && (
-        <div className="absolute z-50 left-0 right-0 top-full mt-1 bg-white border-[1.5px] border-ink shadow-[6px_6px_0_rgba(17,20,24,.12)]">
+        <div className="absolute z-50 left-0 right-0 top-full mt-1 bg-white text-ink border-[1.5px] border-ink shadow-[6px_6px_0_rgba(17,20,24,.12)]">
           {hits.map((p) => (
             <Link key={p.id} href={`/product/${p.slug}`} onClick={() => { setOpen(false); setQ(""); onDone?.(); }} className="flex items-center gap-3 px-3 py-2 hover:bg-paper border-b border-line-2 last:border-0">
               <div className="w-14 bg-white p-1"><ProductArt p={p} className="w-full h-auto" /></div>
@@ -74,7 +74,11 @@ export function Header() {
   const [msearch, setMsearch] = useState(false);
   const count = cart.reduce((s, l) => s + l.qty, 0);
 
-  useEffect(() => { document.body.style.overflow = mobile ? "hidden" : ""; }, [mobile]);
+  useEffect(() => {
+    document.body.style.overflow = mobile ? "hidden" : "";
+    document.body.toggleAttribute("data-menu-open", mobile);
+    return () => { document.body.style.overflow = ""; document.body.removeAttribute("data-menu-open"); };
+  }, [mobile]);
 
   const nav = [
     { href: "/gaming-laptops", label: "Gaming" },
@@ -111,7 +115,7 @@ export function Header() {
           <Logo light />
           <div className="hidden lg:block flex-1 max-w-[640px] mx-auto"><SearchBox /></div>
           <div className="ml-auto lg:ml-0 flex items-center gap-1 sm:gap-2">
-            <button onClick={() => setMsearch((v) => !v)} className="p-2.5 hover:text-signal lg:hidden" aria-label="Search" aria-expanded={msearch}>{msearch ? <X size={22} /> : <Icon name="search" className="!w-[22px] !h-[22px]" />}</button>
+            <button onClick={() => setMsearch((v) => !v)} className="p-2.5 hover:text-signal lg:hidden flex items-center" aria-label="Search" aria-expanded={msearch}>{msearch ? <X size={22} /> : <Icon name="search" className="!w-[23px] !h-[23px]" />}</button>
             <Link href="/offers" className="relative p-2.5 text-signal hover:text-white hidden lg:block" aria-label="Offers" title="Offers"><Icon name="fire" className="!w-[22px] !h-[22px] offer-blink" /></Link>
             <Link href="/compare" className="relative p-2.5 hover:text-signal hidden lg:block" aria-label="Compare"><Icon name="compare" className="!w-[22px] !h-[22px]" /><Badge n={compare.length} /></Link>
             <Link href="/wishlist" className="relative p-2.5 hover:text-signal hidden sm:block" aria-label="Wishlist"><Icon name="heart" className="!w-[22px] !h-[22px]" /><Badge n={wishlist.length} /></Link>
@@ -121,7 +125,11 @@ export function Header() {
             </button>
           </div>
         </div>
-        {msearch && <div className="wrap lg:hidden pb-3 rise"><SearchBox onDone={() => setMsearch(false)} /></div>}
+        {msearch && (
+          <div className="lg:hidden absolute inset-x-0 top-full z-10 shadow-[0_10px_22px_rgba(8,22,33,.22)] rise [&_form]:!rounded-none [&_form]:!h-12">
+            <SearchBox onDone={() => setMsearch(false)} />
+          </div>
+        )}
       </div>
 
       <nav className="hidden lg:block border-b border-line bg-white shadow-[0_1px_2px_rgba(8,22,33,.05)]" onMouseLeave={() => setMega(false)}>
