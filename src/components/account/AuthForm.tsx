@@ -129,7 +129,7 @@ export default function AuthForm({ mode, onSwitch, onDone }: { mode: Mode; onSwi
       <div>
         <p className="font-mono text-[11.5px] uppercase tracking-[.14em] text-mute flex items-center gap-2">
           <span className="text-signal">{reg ? "Create account" : "Sign in"}</span><span aria-hidden>/</span>
-          {[["phone", "Number"], ["pin", "PIN"], ["otp", "Code"]].filter(([k]) => k === "phone" || k === step).map(([k, n], i) => <span key={k} className={k === step ? "text-ink font-bold" : ""}>{String(i + 1).padStart(2, "0")} {n}</span>)}
+          <span className="text-ink font-bold">Step {step === "phone" ? 1 : 2} of 2</span>
         </p>
         <h1 className="font-display text-[34px] md:text-[40px] font-bold leading-[1.02] mt-4">{step === "phone" ? (reg ? "Let’s get you set up." : "Hello again.") : step === "pin" ? "Enter your PIN." : "Check your phone."}</h1>
         <p className="text-mute mt-2 text-[15px]">{step === "phone" ? (reg ? "Your mobile number is your login. No password to remember." : "Use the mobile number you shop with.") : <>For <b className="text-ink font-mono">{masked}</b></>}</p>
