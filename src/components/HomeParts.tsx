@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Icon } from "./Icon";
 import { Range } from "./Range";
 import { PriceInput } from "./PriceInput";
 import { ItemArt } from "./bundles/Parts";
-import { bundleOfLine, itemOf } from "@/lib/bundles";
+import { bundleOfLine, catalogue, itemOf } from "@/lib/bundles";
 import { useStore } from "@/lib/store";
 import { LaptopArt } from "./LaptopArt";
 import { ProductArt } from "./ProductArt";
@@ -117,10 +117,54 @@ export function ProductTabs() {
   );
 }
 
-export function EmiBand({ item }: { item?: { id: string; unit: number; ram?: number; storage?: number } | null }) {
+type EmiItem = { id: string; unit: number; ram?: number; storage?: number };
+
+/** Type a product name, pick it, and the EMI band switches to that product. */
+function EmiSearch({ onPick }: { onPick: (id: string) => void }) {
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = words.length
+    ? catalogue.filter((i) => i.price >= EMI_MIN && words.every((w) => `${i.name} ${i.tag}`.toLowerCase().includes(w))).slice(0, 6)
+    : [];
+  return (
+    <div className="relative mt-6 max-w-[420px]" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+      <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-mute pointer-events-none" />
+      <input
+        value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
+        placeholder="Search a product to add it" aria-label="Search a product for EMI"
+        className="w-full h-12 pl-10 pr-3 bg-white text-ink placeholder:text-mute outline-none border-[1.5px] border-transparent focus:border-signal"
+      />
+      {open && words.length > 0 && (
+        <ul className="absolute z-10 left-0 right-0 top-full mt-1 bg-white text-ink shadow-xl border border-line max-h-[340px] overflow-auto slim-scroll">
+          {hits.length === 0 && <li className="px-4 py-3 text-sm text-mute">No product matches “{q}”. EMI starts at {formatBDT(EMI_MIN)}.</li>}
+          {hits.map((i) => (
+            <li key={i.id}>
+              <button type="button" onClick={() => { onPick(i.id); setQ(""); setOpen(false); }} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-paper focus:bg-paper outline-none">
+                <span className="h-11 w-14 shrink-0 border border-line bg-white p-0.5 grid place-items-center overflow-hidden"><ItemArt i={i} className="max-h-full" /></span>
+                <span className="min-w-0 flex-1"><span className="block text-sm font-semibold leading-snug truncate">{i.name}</span><span className="block text-xs text-mute">{i.tag}</span></span>
+                <span className="font-mono text-sm shrink-0">{formatBDT(i.price)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function EmiBand({ item: itemProp }: { item?: EmiItem | null }) {
   const router = useRouter();
   const { addToCart, setCartOpen, cart } = useStore();
+  const [picked, setPicked] = useState<string | null>(null);
+  const [dismissed, setDismissed] = useState(false); // the product we arrived with was removed with the cross
+  const pickedIt = picked ? itemOf(picked) : null;
+  const item: EmiItem | null | undefined = (dismissed ? null : itemProp) ?? (pickedIt ? { id: pickedIt.id, unit: pickedIt.price } : null);
   const it = item ? itemOf(item.id) : null;
+  const pick = (id: string) => {
+    const o = itemOf(id), v = o?.p ? variantsFor(o.p) : null;
+    setRam(v?.ram[0].gb); setStorage(v?.storage[0].gb); setOff([]); setPicked(id);
+  };
   const [free, setPrice] = useState(120000);
   const locked = !!(item && it);
   // a laptop can be re-configured right here; accessories have no variants
@@ -151,7 +195,8 @@ export function EmiBand({ item }: { item?: { id: string; unit: number; ram?: num
         {locked && it ? (
           <>
             <h2 className="mt-3 font-display text-3xl font-bold leading-tight">Your EMI plan</h2>
-            <div className="mt-5 bg-white text-ink p-4 flex gap-4 items-center">
+            <div className="relative mt-5 bg-white text-ink p-4 pr-11 flex gap-4 items-center">
+              <button type="button" aria-label="Remove this product and pick another" title="Pick another product" onClick={() => { setPicked(null); setDismissed(true); setOff([]); }} className="absolute top-2 right-2 h-7 w-7 grid place-items-center text-mute hover:text-white hover:bg-signal"><X size={16} strokeWidth={2.4} /></button>
               <div className="w-28 shrink-0"><ItemArt i={it} /></div>
               <div className="min-w-0"><div className="font-bold leading-snug">{it.name}</div><div className="font-display text-xl font-bold mt-1">{formatBDT(price)}</div></div>
             </div>
@@ -192,13 +237,16 @@ export function EmiBand({ item }: { item?: { id: string; unit: number; ram?: num
               </div>
             )}
             <p className="mt-4 text-white/70 text-sm">The price follows the option you pick. Choose your bank and tenure, add it to your cart, and checkout will already have them selected.</p>
-            <Link href={it.href} className="btn btn-line !text-white !border-white/60 hover:!bg-white hover:!text-brand-dk mt-5">Back to product</Link>
+            {picked
+              ? <button type="button" onClick={() => setPicked(null)} className="btn btn-line !text-white !border-white/60 hover:!bg-white hover:!text-brand-dk mt-5">Change product</button>
+              : <Link href={it.href} className="btn btn-line !text-white !border-white/60 hover:!bg-white hover:!text-brand-dk mt-5">Back to product</Link>}
           </>
         ) : (
           <>
             <h2 className="mt-3 font-display text-4xl font-bold leading-tight">See the monthly figure before you walk in.</h2>
             <p className="mt-4 text-white/70 max-w-[40ch]">Pick your bank and your laptop’s price. We show the instalment for each tenure that bank offers.</p>
-            <Link href="/emi" className="btn btn-line !text-white !border-white/60 hover:!bg-white hover:!text-brand-dk mt-6">EMI terms &amp; banks</Link>
+            <EmiSearch onPick={pick} />
+            <Link href="/emi" className="btn btn-line !text-white !border-white/60 hover:!bg-white hover:!text-brand-dk mt-5">EMI terms &amp; banks</Link>
           </>
         )}
       </div>

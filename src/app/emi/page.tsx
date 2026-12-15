@@ -3,6 +3,14 @@ import { faq } from "@/lib/data";
 import { BankLogo } from "@/components/BankLogo";
 import { activeEmiBanks } from "@/lib/emi";
 import { itemOf } from "@/lib/bundles";
+const emiFaq = [
+  { q: "Can I buy one product on EMI and another without EMI?", a: "Not in the same order. An order is either fully on card EMI or fully without it. Put the EMI product in one order and the other product in a second order. Your cart keeps whatever you did not tick, so you can check it out right after." },
+  { q: "Can I put two products on one EMI?", a: "Yes. On this page, tick the items already in your cart and they join the same plan: one card, one bank and one tenure, with a single total to finance." },
+  { q: "Can two products use different banks or different months?", a: "Each EMI order has one bank and one tenure, because it is one card swipe. If you want different plans, place them as separate orders." },
+  { q: "Do I pay anything when I place an EMI order?", a: "No. You pay by card at our showroom, or when the rider delivers. The bank then converts the amount into monthly instalments." },
+  { q: "Is the delivery charge part of the EMI?", a: "Yes, an EMI order goes on the card as a whole, with delivery and any coupon already counted. The total shown at checkout is what the card is charged." },
+  { q: "Is there a minimum price for EMI?", a: "EMI is offered on products priced ৳5,000 and above. Your bank may also set its own minimum." },
+];
 export const metadata = { title: "EMI" };
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const q = await searchParams;
@@ -43,7 +51,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 
       <h2 className="font-display text-3xl font-bold mt-16 mb-4">Questions</h2>
       <div className="max-w-[820px] border-t-[1.5px] border-ink">
-        {faq.map((f) => (<details key={f.q} className="border-b border-line py-4 group"><summary className="font-semibold cursor-pointer list-none flex justify-between">{f.q}<span className="group-open:rotate-45 transition text-xl leading-none">+</span></summary><p className="mt-2 text-ink-2">{f.a}</p></details>))}
+        {[...faq, ...emiFaq].map((f) => (<details key={f.q} className="border-b border-line py-4 group"><summary className="font-semibold cursor-pointer list-none flex justify-between">{f.q}<span className="group-open:rotate-45 transition text-xl leading-none">+</span></summary><p className="mt-2 text-ink-2">{f.a}</p></details>))}
       </div>
     </div>
   );

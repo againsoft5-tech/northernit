@@ -88,6 +88,12 @@ textarea.field { height: auto; padding: 10px 12px; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+/* slim, rounded scrollbar for dropdown lists */
+.slim-scroll { scrollbar-width: thin; scrollbar-color: #c3cad6 transparent; }
+.slim-scroll::-webkit-scrollbar { width: 6px; }
+.slim-scroll::-webkit-scrollbar-track { background: transparent; margin: 4px 0; }
+.slim-scroll::-webkit-scrollbar-thumb { background: #c3cad6; border-radius: 999px; }
+.slim-scroll::-webkit-scrollbar-thumb:hover { background: #9aa4b5; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise .45s ease both; }
