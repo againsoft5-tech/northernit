@@ -49,3 +49,15 @@ export const bestEmi = (price: number, months: number) => {
   const rates = activeEmiBanks.flatMap((b) => b.plans.filter((p) => p.months === months).map((p) => p.rate));
   return Math.ceil((price * (1 + Math.min(...rates) / 100)) / months);
 };
+
+/* ---- one card swipe = one bank + one tenure, so several cart lines can share one EMI plan ---- */
+export const EMI_MIN = 5000; // a cart line smaller than this is not offered EMI
+export type EmiGroup = { bankId: number; months: number; lines: string[] };
+export const EMI_KEY = "nit.emi";
+export const lineKey = (l: { id: string; ram?: number; storage?: number }) => `${l.id}|${l.ram ?? ""}|${l.storage ?? ""}`;
+export const readEmiGroup = (): EmiGroup | null => {
+  try {
+    const e = JSON.parse(sessionStorage.getItem(EMI_KEY) || "null");
+    return e && Array.isArray(e.lines) && activeEmiBanks.some((b) => b.id === e.bankId) ? e : null;
+  } catch { return null; }
+};

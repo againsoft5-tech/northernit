@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Icon } from "./Icon";
 import { Range } from "./Range";
+import { PriceInput } from "./PriceInput";
 import { LaptopArt } from "./LaptopArt";
 import { ProductArt } from "./ProductArt";
 import { brands, emiMonthly, formatBDT, products, storageLabel, type Product, type Use } from "@/lib/data";
@@ -74,7 +75,7 @@ export function Finder() {
       <div className="grid lg:grid-cols-[400px_1fr] gap-8 mt-8">
         <div className="space-y-4 self-start lg:sticky lg:top-[150px]">
           <Step n="01" title="Your budget">
-            <div className="font-display text-2xl font-bold">{formatBDT(min)} <span className="text-mute font-normal">to</span> {formatBDT(max)}</div>
+            <div className="font-display text-2xl font-bold"><PriceInput value={min} min={MIN} max={max-5000} onCommit={setMin} label="Minimum budget amount" /> <span className="text-mute font-normal">to</span> <PriceInput value={max} min={min+5000} max={MAX} onCommit={setMax} label="Maximum budget amount" /></div>
             <div className="mt-1 space-y-0.5">
               <Range min={MIN} max={MAX} step={5000} value={min} onChange={(v) => setMin(Math.min(v, max - 5000))} label="Minimum budget" />
               <Range min={MIN} max={MAX} step={5000} value={max} onChange={(v) => setMax(Math.max(v, min + 5000))} label="Maximum budget" />

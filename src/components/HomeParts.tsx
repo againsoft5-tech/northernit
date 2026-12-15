@@ -5,12 +5,16 @@ import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Icon } from "./Icon";
 import { Range } from "./Range";
+import { PriceInput } from "./PriceInput";
+import { ItemArt } from "./bundles/Parts";
+import { bundleOfLine, itemOf } from "@/lib/bundles";
+import { useStore } from "@/lib/store";
 import { LaptopArt } from "./LaptopArt";
 import { ProductArt } from "./ProductArt";
 import { ProductCard } from "./ProductCard";
 import { heroSlides } from "@/lib/banners";
-import { formatBDT, products, type Product } from "@/lib/data";
-import { activeEmiBanks, emiInstalment, emiTotal } from "@/lib/emi";
+import { formatBDT, products, storageLabel, variantsFor, type Product } from "@/lib/data";
+import { EMI_KEY, EMI_MIN, activeEmiBanks, emiInstalment, emiTotal, lineKey, type EmiGroup } from "@/lib/emi";
 
 export function HeroSlider() {
   const [i, setI] = useState(0);
@@ -77,7 +81,7 @@ export function FinderTeaser() {
             </button>
           )}
         </div>
-        <div className="eyebrow mt-6">2 · Budget up to <b className="text-ink text-sm font-sans">{formatBDT(budget)}</b></div>
+        <div className="eyebrow mt-6">2 · Budget up to <PriceInput value={budget} min={40000} max={350000} onCommit={setBudget} label="Budget amount" className="text-sm font-sans font-bold" /></div>
         <Range min={40000} max={350000} step={5000} value={budget} onChange={setBudget} label="Budget" className="mt-3" />
         <div className="flex justify-between text-xs text-mute font-mono"><span>৳40k</span><span>৳350k</span></div>
         <div className="mt-5 flex items-center justify-between gap-3 max-sm:flex-col max-sm:items-stretch">
@@ -113,8 +117,29 @@ export function ProductTabs() {
   );
 }
 
-export function EmiBand() {
-  const [price, setPrice] = useState(120000);
+export function EmiBand({ item }: { item?: { id: string; unit: number; ram?: number; storage?: number } | null }) {
+  const router = useRouter();
+  const { addToCart, setCartOpen, cart } = useStore();
+  const it = item ? itemOf(item.id) : null;
+  const [free, setPrice] = useState(120000);
+  const locked = !!(item && it);
+  // a laptop can be re-configured right here; accessories have no variants
+  const vars = it?.p ? variantsFor(it.p) : null;
+  const [ram, setRam] = useState(item?.ram && vars?.ram.some((x) => x.gb === item.ram) ? item.ram : vars?.ram[0].gb);
+  const [storage, setStorage] = useState(item?.storage && vars?.storage.some((x) => x.gb === item.storage) ? item.storage : vars?.storage[0].gb);
+  const price = !locked ? free : vars && it?.p ? it.p.price + (vars.ram.find((x) => x.gb === ram)?.delta ?? 0) + (vars.storage.find((x) => x.gb === storage)?.delta ?? 0) : item!.unit;
+  const me = { id: item?.id ?? "", ram: vars ? ram : undefined, storage: vars ? storage : undefined };
+  // other things already in the cart can share this one card swipe
+  const others = locked ? cart.filter((l) => !bundleOfLine(l.id) && itemOf(l.id) && l.unit * l.qty >= EMI_MIN && lineKey(l) !== lineKey(me)) : [];
+  const [off, setOff] = useState<string[]>([]);
+  const joined = others.filter((l) => !off.includes(lineKey(l)));
+  const extra = joined.reduce((s, l) => s + l.unit * l.qty, 0);
+  const fin = price + extra;
+  const hold = () => {
+    const group: EmiGroup = { bankId, months: plan.months, lines: [lineKey(me), ...joined.map(lineKey)] };
+    sessionStorage.setItem(EMI_KEY, JSON.stringify(group));
+    addToCart({ ...me, unit: price });
+  };
   const [bankId, setBankId] = useState(activeEmiBanks.find((b) => b.slug === "brac-bank")?.id ?? activeEmiBanks[0].id);
   const bank = activeEmiBanks.find((b) => b.id === bankId)!;
   const [months, setMonths] = useState(12);
@@ -123,28 +148,93 @@ export function EmiBand() {
     <div className="border-[1.5px] border-ink bg-white grid md:grid-cols-[1fr_1.4fr]">
       <div className="p-7 md:p-10 bg-brand-dk text-white">
         <div className="eyebrow !text-gold">EMI, in plain numbers</div>
-        <h2 className="mt-3 font-display text-4xl font-bold leading-tight">See the monthly figure before you walk in.</h2>
-        <p className="mt-4 text-white/70 max-w-[40ch]">Pick your bank and your laptop’s price. We show the instalment for each tenure that bank offers.</p>
-        <Link href="/emi" className="btn btn-line !text-white !border-white/60 hover:!bg-white hover:!text-brand-dk mt-6">EMI terms &amp; banks</Link>
+        {locked && it ? (
+          <>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight">Your EMI plan</h2>
+            <div className="mt-5 bg-white text-ink p-4 flex gap-4 items-center">
+              <div className="w-28 shrink-0"><ItemArt i={it} /></div>
+              <div className="min-w-0"><div className="font-bold leading-snug">{it.name}</div><div className="font-display text-xl font-bold mt-1">{formatBDT(price)}</div></div>
+            </div>
+            {vars && (
+              <div className="mt-4 space-y-3">
+                {([["Memory", vars.ram, ram, setRam, (g: number) => `${g} GB`], ["Storage", vars.storage, storage, setStorage, storageLabel]] as const).map(([label, opts, cur, set, fmt]) => (
+                  <div key={label}>
+                    <div className="eyebrow !text-white/60 mb-1.5">{label}</div>
+                    <div className="flex flex-wrap gap-2">
+                      {opts.map((o) => (
+                        <button key={o.gb} type="button" onClick={() => set(o.gb)} className={`px-3.5 h-10 border-[1.5px] text-sm font-semibold ${cur === o.gb ? "bg-white text-ink border-white" : "border-white/35 text-white hover:border-white"}`}>
+                          {fmt(o.gb)}{o.delta > 0 && <span className="ml-1.5 text-xs font-normal opacity-70">+{formatBDT(o.delta)}</span>}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {others.length > 0 && (
+              <div className="mt-5 border border-white/25 p-3.5">
+                <div className="eyebrow !text-gold">Already in your cart</div>
+                <p className="text-xs text-white/60 mt-1">Tick what goes into this EMI order: one card, one bank, one plan. Unticked items stay in your cart for a separate order.</p>
+                <ul className="mt-2.5 space-y-2">
+                  {others.map((l) => {
+                    const k = lineKey(l), on = !off.includes(k), o = itemOf(l.id)!;
+                    return (
+                      <li key={k}>
+                        <label className="flex items-center gap-3 cursor-pointer">
+                          <input type="checkbox" checked={on} onChange={() => setOff(on ? [...off, k] : off.filter((x) => x !== k))} className="h-[18px] w-[18px] shrink-0 accent-[#ef4a23]" />
+                          <span className="min-w-0 flex-1 text-sm leading-snug">{o.name}{l.qty > 1 && <span className="text-white/60"> × {l.qty}</span>}</span>
+                          <span className="font-mono text-sm shrink-0">{formatBDT(l.unit * l.qty)}</span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+            <p className="mt-4 text-white/70 text-sm">The price follows the option you pick. Choose your bank and tenure, add it to your cart, and checkout will already have them selected.</p>
+            <Link href={it.href} className="btn btn-line !text-white !border-white/60 hover:!bg-white hover:!text-brand-dk mt-5">Back to product</Link>
+          </>
+        ) : (
+          <>
+            <h2 className="mt-3 font-display text-4xl font-bold leading-tight">See the monthly figure before you walk in.</h2>
+            <p className="mt-4 text-white/70 max-w-[40ch]">Pick your bank and your laptop’s price. We show the instalment for each tenure that bank offers.</p>
+            <Link href="/emi" className="btn btn-line !text-white !border-white/60 hover:!bg-white hover:!text-brand-dk mt-6">EMI terms &amp; banks</Link>
+          </>
+        )}
       </div>
       <div className="p-7 md:p-10">
         <label className="eyebrow block">Your bank</label>
         <select value={bankId} onChange={(e) => setBankId(+e.target.value)} className="mt-2 w-full h-11 border-[1.5px] border-line px-3 font-semibold bg-white">
           {activeEmiBanks.map((b) => (<option key={b.id} value={b.id}>{b.name}</option>))}
         </select>
-        <div className="mt-5 flex justify-between items-baseline"><span className="eyebrow">Laptop price</span><span className="font-display text-3xl font-bold">{formatBDT(price)}</span></div>
-        <Range min={30000} max={350000} step={1000} value={price} onChange={setPrice} label="Price" className="mt-3" />
+        {locked ? (
+          <>
+          <div className="mt-5 flex justify-between items-baseline"><span className="eyebrow">{extra > 0 ? "Total to finance" : "Product price"}</span><span className="font-display text-3xl font-bold">{formatBDT(fin)}</span></div>
+          {extra > 0 && <div className="text-xs text-mute text-right mt-0.5">This product {formatBDT(price)} + {joined.length} from your cart {formatBDT(extra)}</div>}
+          </>
+        ) : (
+          <>
+            <div className="mt-5 flex justify-between items-baseline"><span className="eyebrow">Laptop price</span><PriceInput value={price} min={30000} max={350000} onCommit={setPrice} label="Laptop price" className="font-display text-3xl font-bold text-right" /></div>
+            <Range min={30000} max={350000} step={1000} value={price} onChange={setPrice} label="Price" className="mt-3" />
+          </>
+        )}
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2">
           {bank.plans.map((pl) => (
             <button key={pl.months} onClick={() => setMonths(pl.months)} className={`text-left p-3 border-[1.5px] ${plan.months === pl.months ? "border-signal bg-signal/5" : "border-line hover:border-ink"}`}>
               <div className="font-mono text-[12.5px] text-mute">{pl.months} months · {pl.rate}%</div>
-              <div className="font-display text-[17px] font-bold mt-1">{formatBDT(emiInstalment(price, pl))}</div>
+              <div className="font-display text-[17px] font-bold mt-1">{formatBDT(emiInstalment(fin, pl))}</div>
               <div className="text-[12.5px] text-mute">per month</div>
             </button>
           ))}
         </div>
-        <p className="mt-4 text-sm text-ink-2">Total payable over {plan.months} months: <b>{formatBDT(emiTotal(price, plan))}</b> ({plan.rate}% charge).</p>
+        <p className="mt-4 text-sm text-ink-2">Total payable over {plan.months} months: <b>{formatBDT(emiTotal(fin, plan))}</b> ({plan.rate}% charge).</p>
         <p className="mt-2 text-xs text-mute">Indicative only. Final rate, fee and eligibility are set by your bank.</p>
+        {locked && (
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button className="btn flex-1 min-w-[150px]" onClick={() => { hold(); setCartOpen(true); }}>Add to cart</button>
+            <button className="btn btn-signal flex-1 min-w-[190px]" onClick={() => { hold(); router.push("/checkout"); }}>Buy with {plan.months}-month EMI</button>
+          </div>
+        )}
       </div>
     </div>
   );

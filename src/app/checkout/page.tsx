@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { COUPONS, accessories, byId, emiMonthly, formatBDT } from "@/lib/data";
+import { COUPONS, accessories, byId, formatBDT } from "@/lib/data";
+import { activeEmiBanks, emiInstalment, lineKey, readEmiGroup } from "@/lib/emi";
 import { useStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { bundleOfLine, itemOf } from "@/lib/bundles";
@@ -15,18 +16,32 @@ const pays = [
   ["nagad", "Nagad", "Pay to our merchant number after placing the order."],
   ["rocket", "Rocket", "Pay to our merchant number after placing the order."],
   ["card", "Card / SSLCommerz", "Visa, Mastercard, AmEx and internet banking."],
-  ["emi", "Card EMI", "3 to 12 months on selected banks."],
+  ["emi", "Card EMI", "3 to 36 months on partner banks."],
 ];
 
 export default function Page() {
-  const { cart, clearCart, ready } = useStore();
+  const { cart, clearCart, removeLine, ready } = useStore();
   const router = useRouter();
   const { customer, addOrder } = useAuth();
   const [zone, setZone] = useState<"tangail" | "outside">("tangail");
   const [pay, setPay] = useState("cod");
-  const [months, setMonths] = useState(6);
+  const [bankId, setBankId] = useState(activeEmiBanks.find((b) => b.slug === "brac-bank")?.id ?? activeEmiBanks[0].id);
+  const [months, setMonths] = useState(12);
+  const bank = activeEmiBanks.find((b) => b.id === bankId)!;
+  const plan = bank.plans.find((p) => p.months === months) ?? bank.plans[bank.plans.length - 1];
+  // came from a product's EMI plan: bank, tenure and which cart lines share the card are already chosen
+  const [emiLines, setEmiLines] = useState<string[] | null>(null);
+  useEffect(() => {
+    const e = readEmiGroup();
+    if (e) { setPay("emi"); setBankId(e.bankId); setMonths(e.months); setEmiLines(e.lines); }
+  }, []);
   const [f, setF] = useState({ first: "", last: "", phone: "", email: "", address: "", upazila: "", district: "", note: "" });
-  const sub = cart.reduce((s, l) => s + l.unit * l.qty, 0);
+  // Card EMI is all or nothing for an order: when it is chosen, this order holds only the items ticked on the EMI page
+  // (everything, if none were ticked); the rest stay in the cart for a separate order.
+  const grouped = emiLines ? cart.filter((l) => emiLines.includes(lineKey(l))) : [];
+  const lines = pay === "emi" && grouped.length ? grouped : cart;
+  const left = cart.filter((l) => !lines.includes(l));
+  const sub = lines.reduce((s, l) => s + l.unit * l.qty, 0);
   const [code, setCode] = useState<string | null>(null);
   useEffect(() => { setCode(sessionStorage.getItem("nit.coupon")); }, []);
   // a signed-in customer does not retype their details
@@ -38,6 +53,7 @@ export default function Page() {
   const disc = code && COUPONS[code] ? Math.round(sub * COUPONS[code]) : 0;
   const ship = zone === "tangail" ? 60 : 120;
   const total = sub - disc + ship;
+  const emiBase = total; // the whole order, delivery included, goes on the card
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   const pickZone = (k: "tangail" | "outside") => { setZone(k); setF((p) => ({ ...p, district: k === "tangail" ? "Tangail" : p.district === "Tangail" ? "" : p.district })); };
   const pickDistrict = (e: React.ChangeEvent<HTMLSelectElement>) => { setF({ ...f, district: e.target.value }); setZone(e.target.value === "Tangail" ? "tangail" : "outside"); };
@@ -48,18 +64,19 @@ export default function Page() {
   const place = (e: React.FormEvent) => {
     e.preventDefault();
     const no = "NIT-" + Math.floor(100000 + Math.random() * 900000);
+    sessionStorage.removeItem("nit.emi");
     sessionStorage.setItem("nit.last", JSON.stringify({ no, total, pay, name: `${f.first} ${f.last}`.trim(), phone: f.phone, zone }));
     if (customer) {
       addOrder({
-        no, total, method: pay,
-        items: cart.map((l) => {
+        no, total, method: pay === "emi" ? `Card EMI · ${bank.name} · ${plan.months} months · ${formatBDT(emiBase)}` : pay,
+        items: lines.map((l) => {
           const bd = bundleOfLine(l.id);
           const it = itemOf(l.id);
           return { id: bd ? bd.items[0].id : l.id, name: bd ? bd.name : it?.name ?? l.id, qty: l.qty, unit: l.unit };
         }),
       });
     }
-    clearCart();
+    if (left.length) lines.forEach((l) => removeLine(l.id, l.ram, l.storage)); else clearCart();
     router.push("/order-success");
   };
 
@@ -109,8 +126,17 @@ export default function Page() {
             </div>
             {pay === "emi" && (
               <div className="mt-3 bg-white border border-line p-4">
+                <label className="eyebrow block">Your bank</label>
+                <select value={bankId} onChange={(e) => setBankId(+e.target.value)} className="mt-2 mb-4 w-full h-11 border-[1.5px] border-line px-3 font-semibold bg-white">
+                  {activeEmiBanks.map((b) => (<option key={b.id} value={b.id}>{b.name}</option>))}
+                </select>
                 <div className="eyebrow mb-2">Choose tenure</div>
-                <div className="flex gap-2 flex-wrap">{[3, 6, 9, 12].map((m) => (<button type="button" key={m} onClick={() => setMonths(m)} className={`px-4 h-12 border-[1.5px] text-left ${months === m ? "border-signal bg-signal/5" : "border-line"}`}><span className="block font-mono text-[12.5px] text-mute">{m} months</span><b>{formatBDT(emiMonthly(total, m))}</b>/mo</button>))}</div>
+                <div className="flex gap-2 flex-wrap">{bank.plans.map((pl) => (<button type="button" key={pl.months} onClick={() => setMonths(pl.months)} className={`px-4 h-12 border-[1.5px] text-left ${plan.months === pl.months ? "border-signal bg-signal/5" : "border-line"}`}><span className="block font-mono text-[12.5px] text-mute">{pl.months} months · {pl.rate}%</span><b>{formatBDT(emiInstalment(emiBase, pl))}</b>/mo</button>))}</div>
+                <div className="mt-4 bg-paper border border-line-2 p-3 text-sm">
+                  <div className="flex justify-between gap-3"><span><b>This whole order goes on the card</b> · {lines.length} {lines.length === 1 ? "item" : "items"} + delivery</span><b className="font-mono">{formatBDT(emiBase)}</b></div>
+                  {left.length > 0 && <p className="mt-1.5 text-ink-2">{left.length} other {left.length === 1 ? "item stays" : "items stay"} in your cart. Order {left.length === 1 ? "it" : "them"} separately with another payment method.</p>}
+                </div>
+                <p className="text-sm text-ink-2 mt-3 border-l-[3px] border-brand pl-3"><b>No payment now.</b> Pay by card at our showroom, or on delivery when the rider brings it. The bank turns it into instalments.</p>
                 <p className="text-xs text-mute mt-2">Estimate only. Your bank confirms the final plan.</p>
               </div>
             )}
@@ -120,10 +146,16 @@ export default function Page() {
         <aside className="self-start bg-white border-[1.5px] border-ink p-6 lg:sticky lg:top-[150px]">
           <div className="font-display text-2xl font-bold">Your order</div>
           <ul className="mt-4 divide-y divide-line-2 text-sm">
-            {cart.map((l) => { const p = byId(l.id); const a = accessories.find((x) => x.id === l.id); return (
+            {lines.map((l) => { const p = byId(l.id); const a = accessories.find((x) => x.id === l.id); return (
               <li key={`${l.id}${l.ram}${l.storage}`} className="py-3 flex justify-between gap-3"><span>{bundleOfLine(l.id)?.name ?? p?.name ?? a?.name} <span className="text-mute">× {l.qty}</span></span><span className="font-mono">{formatBDT(l.unit * l.qty)}</span></li>
             ); })}
           </ul>
+          {left.length > 0 && (
+            <div className="mt-3 border-t border-dashed border-line pt-3 text-xs text-mute">
+              <div className="font-semibold text-ink-2 mb-1">Not in this order, still in your cart</div>
+              {left.map((l) => (<div key={lineKey(l)} className="flex justify-between gap-3"><span className="truncate">{bundleOfLine(l.id)?.name ?? byId(l.id)?.name ?? accessories.find((x) => x.id === l.id)?.name} × {l.qty}</span><span className="font-mono shrink-0">{formatBDT(l.unit * l.qty)}</span></div>))}
+            </div>
+          )}
           <dl className="mt-3 space-y-2 text-[14.5px] border-t border-line pt-4">
             <div className="flex justify-between"><dt>Subtotal</dt><dd className="font-mono">{formatBDT(sub)}</dd></div>
             {disc > 0 && <div className="flex justify-between text-pine"><dt>Coupon {code}</dt><dd className="font-mono">−{formatBDT(disc)}</dd></div>}

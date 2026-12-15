@@ -4,11 +4,12 @@ import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { ProductCard } from "./ProductCard";
 import { Range } from "./Range";
+import { PriceInput } from "./PriceInput";
 import { brands, formatBDT, products, type Use } from "@/lib/data";
 
 type F = { brands: string[]; maxPrice: number; ram: number[]; storage: number[]; gpu: "any" | "dedicated" | "integrated"; panel: string[]; refresh: number; uses: Use[] };
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+function Group({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
     <fieldset className="py-5 border-b border-line">
       <legend className="eyebrow !text-ink mb-3 float-left w-full">{title}</legend>
@@ -73,7 +74,7 @@ function Inner({ title, intro, use, brand }: { title: string; intro?: string; us
       <Group title="Brand">
         {brands.map((b) => (<Check key={b} on={f.brands.includes(b)} label={b} count={cnt((p) => p.brand === b)} set={() => setF({ ...f, brands: toggle(f.brands, b) })} />))}
       </Group>
-      <Group title={`Price up to ${formatBDT(f.maxPrice)}`}>
+      <Group title={<>Price up to <PriceInput value={f.maxPrice} min={40000} max={350000} onCommit={(v) => setF({ ...f, maxPrice: v })} label="Max price amount" className="font-sans font-bold text-sm" /></>}>
         <Range min={40000} max={350000} step={5000} value={f.maxPrice} onChange={(v) => setF({ ...f, maxPrice: v })} label="Max price" />
         <div className="flex justify-between text-xs text-mute font-mono"><span>৳40k</span><span>৳350k</span></div>
       </Group>

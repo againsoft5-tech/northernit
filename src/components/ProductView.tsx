@@ -160,7 +160,7 @@ export function ProductView({ p }: { p: Product }) {
             {old > 0 && <span className="text-lg text-mute line-through">{formatBDT(old)}</span>}
             {old > 0 && <span className="font-mono text-xs bg-signal text-white px-2 py-1">SAVE {formatBDT(old - unit)}</span>}
           </div>
-          {unit >= 5000 && <div className="mt-2 text-sm text-ink-2 border-l-[3px] border-brand pl-3">EMI from <b>{formatBDT(emiMonthly(unit, 12))}</b>/month for 12 months · <Link href="/emi" className="underline">see plans</Link></div>}
+          {unit >= 5000 && <div className="mt-2 text-sm text-ink-2 border-l-[3px] border-brand pl-3">EMI from <b>{formatBDT(emiMonthly(unit, 12))}</b>/month for 12 months · <Link href={`/emi?p=${p.id}&unit=${unit}${ram ? `&ram=${ram}` : ""}${storage ? `&storage=${storage}` : ""}#plan`} className="underline">see plans</Link></div>}
 
           {!acc && <div className="mt-7 space-y-5">
             <div>

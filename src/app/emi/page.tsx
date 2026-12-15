@@ -2,12 +2,17 @@ import { EmiBand } from "@/components/HomeParts";
 import { faq } from "@/lib/data";
 import { BankLogo } from "@/components/BankLogo";
 import { activeEmiBanks } from "@/lib/emi";
+import { itemOf } from "@/lib/bundles";
 export const metadata = { title: "EMI" };
-export default function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const q = await searchParams;
+  const it = q.p ? itemOf(q.p) : null;
+  const unit = Number(q.unit);
+  const item = it && unit > 0 ? { id: it.id, unit, ram: Number(q.ram) || undefined, storage: Number(q.storage) || undefined } : null;
   return (
     <div className="wrap py-8">
       <div className="pb-6 border-b-[1.5px] border-ink"><div className="eyebrow">Pay over time</div><h1 className="font-display text-4xl md:text-6xl font-bold leading-none mt-2">EMI</h1><p className="mt-3 text-ink-2 max-w-[60ch]">Spread the cost of a laptop over 3 to 36 months on a credit card from a partner bank.</p></div>
-      <div className="mt-10"><EmiBand /></div>
+      <div id="plan" className="mt-10 scroll-mt-40"><EmiBand item={item} /></div>
       <h2 className="font-display text-3xl font-bold mt-16">How it works</h2>
       <ol className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {["Choose your laptop and check the monthly estimate.", "At checkout pick Card EMI and your tenure.", "Swipe your card on delivery or at the showroom. The bank converts it to instalments.", "Pay the bank each month. Nothing more to pay us."].map((t, i) => (
