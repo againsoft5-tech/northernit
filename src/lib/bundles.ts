@@ -11,7 +11,7 @@ export const itemOf = (id: string): CItem | null => {
   const p = byId(id);
   if (p) return { id, name: p.name, price: p.price, kind: "laptop", tag: `Laptop · ${p.brand}`, href: `/product/${p.slug}`, inStock: p.stock > 0, p };
   const a = accessories.find((x) => x.id === id);
-  if (a) return { id, name: a.name, price: a.price, kind: "accessory", tag: `${a.type} · ${a.brand}`, href: "/accessories", inStock: true, a };
+  if (a) return { id, name: a.name, price: a.price, kind: "accessory", tag: `${a.type} · ${a.brand}`, href: `/accessories/${a.slug}`, inStock: true, a };
   return null;
 };
 export const catalogue: CItem[] = [...products.map((p) => p.id), ...accessories.map((a) => a.id)].map((id) => itemOf(id)!).filter((i) => i.inStock);

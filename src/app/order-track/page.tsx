@@ -1,9 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 const steps = ["Order placed", "Confirmed", "Packed", "Handed to courier", "Delivered"];
 export default function Page() {
   const [no, setNo] = useState("");
   const [shown, setShown] = useState(false);
+  // opened from My account: /order-track?id=NIT-…
+  useEffect(() => { const id = new URLSearchParams(location.search).get("id"); if (id) { setNo(id); setShown(true); } }, []);
   return (
     <div className="wrap py-10 max-w-[760px]">
       <div className="eyebrow">Order tracking</div>

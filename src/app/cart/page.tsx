@@ -36,7 +36,7 @@ export default function Page() {
               <div key={`${l.id}${l.ram}${l.storage}`} className="grid grid-cols-[96px_1fr] sm:grid-cols-[130px_1fr_auto] gap-4 py-5 border-b border-line">
                 <div className="bg-white border border-line-2 p-2 self-start">{bd ? <div className="grid grid-cols-2 gap-1">{bd.items.slice(0, 4).map((i) => <span key={i.id} className="aspect-square grid place-items-center overflow-hidden"><ItemArt i={i} /></span>)}</div> : p ? <ProductArt p={p} className="w-full h-auto" /> : <AccessoryArt a={a ?? { name: "Item", hue: 0 }} className="w-full h-auto aspect-square" />}</div>
                 <div>
-                  <Link href={bd ? (bd.custom ? "/bundles/create" : `/bundles/${bd.slug}`) : p ? `/product/${p.slug}` : "/accessories"} className="font-display text-lg font-bold hover:text-signal leading-snug">{bd?.name ?? p?.name ?? a?.name}</Link>
+                  <Link href={bd ? (bd.custom ? "/bundles/create" : `/bundles/${bd.slug}`) : p ? `/product/${p.slug}` : a ? `/accessories/${a.slug}` : "/accessories"} className="font-display text-lg font-bold hover:text-signal leading-snug">{bd?.name ?? p?.name ?? a?.name}</Link>
                   {bd && <div className="text-sm text-mute mt-1">{bd.items.map((i) => i.name).join(" + ")}{bd.gifts?.length ? <span className="text-pine"> + free {bd.gifts.map((g) => g.name).join(", ")}</span> : null}<div className="text-pine mt-0.5">You save {formatBDT(bd.save * l.qty)} with this bundle</div></div>}
                   {p && <div className="text-sm text-mute mt-1">{l.ram} GB RAM · {storageLabel(l.storage ?? p.storage)} SSD · {p.warranty}</div>}
                   <div className="mt-3 flex items-center gap-4">

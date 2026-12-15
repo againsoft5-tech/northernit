@@ -7,6 +7,7 @@ import { Icon, WaBadge } from "./Icon";
 import { Logo } from "./Logo";
 import { brands, categories, formatBDT, products, useCases } from "@/lib/data";
 import { useStore } from "@/lib/store";
+import { AccountMenu } from "./AccountMenu";
 import { ProductArt } from "./ProductArt";
 
 function Badge({ n }: { n: number }) {
@@ -119,7 +120,7 @@ export function Header() {
             <Link href="/offers/year-end-gaming-sale" className="group hidden lg:flex items-center gap-2 p-2.5 text-signal hover:text-white" aria-label="Year-end gaming sale" title="Year-end gaming sale"><Icon name="fire" className="!w-[22px] !h-[22px] offer-blink" /><span className="hidden xl:block text-left text-[12.5px] font-bold leading-[1.15] text-white group-hover:text-signal">Year End<span className="block text-[10.5px] font-semibold tracking-wide opacity-80">gaming sale</span></span></Link>
             <Link href="/compare" className="relative p-2.5 hover:text-signal hidden lg:flex items-center" aria-label="Compare"><Icon name="compare" className="!w-[22px] !h-[22px]" /><Badge n={compare.length} /></Link>
             <Link href="/wishlist" className="relative p-2.5 hover:text-signal hidden sm:flex items-center" aria-label="Wishlist"><Icon name="heart" className="!w-[22px] !h-[22px]" /><Badge n={wishlist.length} /></Link>
-            <Link href="/account" className="p-2.5 hover:text-signal hidden sm:flex items-center" aria-label="Account"><Icon name="account" className="!w-[22px] !h-[22px]" /></Link>
+            <AccountMenu />
             <button onClick={() => setCartOpen(true)} className="relative flex items-center gap-2 p-2.5 hover:text-signal" aria-label="Cart">
               <Icon name="cart" className="!w-[22px] !h-[22px]" /><Badge n={count} />
             </button>

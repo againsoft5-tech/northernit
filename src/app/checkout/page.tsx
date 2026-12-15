@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { COUPONS, accessories, byId, emiMonthly, formatBDT } from "@/lib/data";
 import { useStore } from "@/lib/store";
-import { bundleOfLine } from "@/lib/bundles";
+import { useAuth } from "@/lib/auth";
+import { bundleOfLine, itemOf } from "@/lib/bundles";
 
 const DISTRICTS = ["Bagerhat", "Bandarban", "Barguna", "Barishal", "Bhola", "Bogura", "Brahmanbaria", "Chandpur", "Chapainawabganj", "Chattogram", "Chuadanga", "Cox's Bazar", "Cumilla", "Dhaka", "Dinajpur", "Faridpur", "Feni", "Gaibandha", "Gazipur", "Gopalganj", "Habiganj", "Jamalpur", "Jashore", "Jhalokati", "Jhenaidah", "Joypurhat", "Khagrachhari", "Khulna", "Kishoreganj", "Kurigram", "Kushtia", "Lakshmipur", "Lalmonirhat", "Madaripur", "Magura", "Manikganj", "Meherpur", "Moulvibazar", "Munshiganj", "Mymensingh", "Naogaon", "Narail", "Narayanganj", "Narsingdi", "Natore", "Netrokona", "Nilphamari", "Noakhali", "Pabna", "Panchagarh", "Patuakhali", "Pirojpur", "Rajbari", "Rajshahi", "Rangamati", "Rangpur", "Satkhira", "Shariatpur", "Sherpur", "Sirajganj", "Sunamganj", "Sylhet", "Tangail", "Thakurgaon"];
 
@@ -20,6 +21,7 @@ const pays = [
 export default function Page() {
   const { cart, clearCart, ready } = useStore();
   const router = useRouter();
+  const { customer, addOrder } = useAuth();
   const [zone, setZone] = useState<"tangail" | "outside">("tangail");
   const [pay, setPay] = useState("cod");
   const [months, setMonths] = useState(6);
@@ -27,6 +29,12 @@ export default function Page() {
   const sub = cart.reduce((s, l) => s + l.unit * l.qty, 0);
   const [code, setCode] = useState<string | null>(null);
   useEffect(() => { setCode(sessionStorage.getItem("nit.coupon")); }, []);
+  // a signed-in customer does not retype their details
+  useEffect(() => {
+    if (!customer) return;
+    const [first, ...rest] = customer.name.split(" ");
+    setF((p) => ({ ...p, first: p.first || first, last: p.last || rest.join(" "), phone: p.phone || customer.phone, email: p.email || customer.email, address: p.address || customer.address }));
+  }, [customer]);
   const disc = code && COUPONS[code] ? Math.round(sub * COUPONS[code]) : 0;
   const ship = zone === "tangail" ? 60 : 120;
   const total = sub - disc + ship;
@@ -41,6 +49,16 @@ export default function Page() {
     e.preventDefault();
     const no = "NIT-" + Math.floor(100000 + Math.random() * 900000);
     sessionStorage.setItem("nit.last", JSON.stringify({ no, total, pay, name: `${f.first} ${f.last}`.trim(), phone: f.phone, zone }));
+    if (customer) {
+      addOrder({
+        no, total, method: pay,
+        items: cart.map((l) => {
+          const bd = bundleOfLine(l.id);
+          const it = itemOf(l.id);
+          return { id: bd ? bd.items[0].id : l.id, name: bd ? bd.name : it?.name ?? l.id, qty: l.qty, unit: l.unit };
+        }),
+      });
+    }
     clearCart();
     router.push("/order-success");
   };

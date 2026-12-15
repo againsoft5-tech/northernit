@@ -6,6 +6,12 @@ import { customerQA } from "@/lib/qa";
 
 /** Answers built only from the product's own data, so nothing is made up. */
 function faqFor(p: Product): { q: string; a: string }[] {
+  if (p.kind === "accessory") return [
+    { q: "Is this genuine, with warranty?", a: `Yes. It comes with ${p.warranty.toLowerCase()}, and the details are on your invoice.` },
+    { q: "Will it work with my laptop or phone?", a: "Most accessories work with any laptop that has the right port or Bluetooth. If you are unsure, message us your laptop model and we will confirm before you order." },
+    { q: "How long does delivery take?", a: "Tangail town: same day. Other districts: 1 to 3 working days. Please open the parcel on delivery and check it before you pay." },
+    { q: "Can I see it before I buy?", a: "Yes. Visit our Tangail showroom (open daily, 10 am to 9 pm) and try it at the counter." },
+  ];
   const v = variantsFor(p);
   const ramUp = v.ram.filter((o) => o.delta > 0).map((o) => `${o.gb} GB`);
   const stUp = v.storage.filter((o) => o.delta > 0).map((o) => storageLabel(o.gb));

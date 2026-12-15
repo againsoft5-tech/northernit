@@ -12,8 +12,11 @@ import { useRouter } from "next/navigation";
 import { ProductQA } from "./ProductQA";
 import { customerQA } from "@/lib/qa";
 import { ShortSpecs } from "./ShortSpecs";
+import { ACC_GUIDE } from "@/lib/accessory";
 
 export function ProductView({ p }: { p: Product }) {
+  const acc = p.kind === "accessory";
+  const guide = ACC_GUIDE[p.accessoryType ?? ""] ?? [];
   const v = variantsFor(p);
   const [ram, setRam] = useState(v.ram[0].gb);
   const [storage, setStorage] = useState(v.storage[0].gb);
@@ -61,7 +64,9 @@ export function ProductView({ p }: { p: Product }) {
   };
   const add = () => { addToCart({ id: p.id, ram, storage, unit, qty }); setCartOpen(true); };
 
-  const specs: [string, string][] = [
+  const specs: [string, string][] = acc ? [
+    ["Brand", p.brand], ["Type", p.accessoryType ?? ""], ["Model", p.name], ["Customer rating", `${p.rating.toFixed(1)} of 5 (${p.reviews} reviews)`], ["Availability", "In stock"], ["Warranty", p.warranty],
+  ] : [
     ["Processor", p.cpu], ["Graphics", p.gpu], ["Memory", `${ram} GB`], ["Storage", `${storageLabel(storage)} NVMe SSD`],
     ["Display", p.display], ["Panel", `${p.panel} · ${p.refresh}Hz`], ["Battery", p.battery], ["Weight", `${p.weight} kg`],
     ["Operating system", p.os], ["Warranty", p.warranty], ["Model year", String(p.year)],
@@ -127,7 +132,7 @@ export function ProductView({ p }: { p: Product }) {
             )}
           </div>
           <div className="grid grid-cols-4 gap-2 mt-2">
-            {Array.from({ length: Math.min(4, p.images?.length ?? 4) }, (_, i) => i).map((i) => (
+            {Array.from({ length: Math.min(4, p.images?.length ?? (acc ? 1 : 4)) }, (_, i) => i).map((i) => (
               <button key={i} onClick={() => pick(i)} className={`bg-white p-2 border-[1.5px] ${shot === i ? "border-ink" : "border-line"}`} aria-label={`View ${i + 1}`}>
                 <ProductArt p={p} idx={i} className="w-full h-auto" />
               </button>
@@ -136,23 +141,28 @@ export function ProductView({ p }: { p: Product }) {
         </div>
 
         <div>
-          <div className="eyebrow">{p.brand} · {p.series} · {p.year}</div>
+          <div className="eyebrow">{acc ? `${p.brand} · ${p.accessoryType}` : `${p.brand} · ${p.series} · ${p.year}`}</div>
           <h1 className="mt-2 font-display text-3xl md:text-[clamp(1.75rem,_1.4565rem_+_1.304vw,_2.5rem)] font-bold leading-[1.05]">{p.name}</h1>
           <div className="mt-3 flex items-center gap-3 text-sm flex-wrap">
             <Stars value={p.rating} size={15} /><b>{p.rating.toFixed(1)}</b>
             <button onClick={() => setTab("reviews")} className="text-mute underline underline-offset-2">{p.reviews} reviews</button>
             <span className={`ml-auto inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[14px] font-bold text-white ${p.stock > 5 ? "bg-pine" : "bg-signal"}`}><span aria-hidden className="h-2 w-2 rounded-full bg-white/90" />{p.stock > 5 ? "In stock" : `Only ${p.stock} left`}</span>
           </div>
-          <ShortSpecs p={p} ram={ram} storage={storage} className="mt-4 space-y-2 text-[15px]" />
+          {acc ? (
+            <>
+              <p className="mt-4 text-[15px] text-ink-2">{p.blurb}</p>
+              {guide.length > 0 && <ul className="mt-3 space-y-2 text-[15px]">{guide.map((g) => <li key={g} className="flex gap-2.5 leading-snug"><span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 bg-signal" />{g}</li>)}</ul>}
+            </>
+          ) : <ShortSpecs p={p} ram={ram} storage={storage} className="mt-4 space-y-2 text-[15px]" />}
 
           <div className="mt-6 flex items-baseline gap-3 flex-wrap">
             <span className="font-display text-[clamp(1.75rem,_1.4565rem_+_1.304vw,_2.5rem)] font-bold leading-none">{formatBDT(unit)}</span>
             {old > 0 && <span className="text-lg text-mute line-through">{formatBDT(old)}</span>}
             {old > 0 && <span className="font-mono text-xs bg-signal text-white px-2 py-1">SAVE {formatBDT(old - unit)}</span>}
           </div>
-          <div className="mt-2 text-sm text-ink-2 border-l-[3px] border-brand pl-3">EMI from <b>{formatBDT(emiMonthly(unit, 12))}</b>/month for 12 months · <Link href="/emi" className="underline">see plans</Link></div>
+          {unit >= 5000 && <div className="mt-2 text-sm text-ink-2 border-l-[3px] border-brand pl-3">EMI from <b>{formatBDT(emiMonthly(unit, 12))}</b>/month for 12 months · <Link href="/emi" className="underline">see plans</Link></div>}
 
-          <div className="mt-7 space-y-5">
+          {!acc && <div className="mt-7 space-y-5">
             <div>
               <div className="eyebrow mb-2">Memory</div>
               <div className="flex gap-2">{v.ram.map((o) => (
@@ -167,7 +177,7 @@ export function ProductView({ p }: { p: Product }) {
                   {storageLabel(o.gb)}{o.delta > 0 && <span className="ml-2 text-xs font-normal opacity-70">+{formatBDT(o.delta)}</span>}
                 </button>))}</div>
             </div>
-          </div>
+          </div>}
 
           <div className="mt-7 flex gap-2 flex-wrap">
             <div className="flex border-[1.5px] border-ink bg-white h-[46px]">
@@ -178,9 +188,9 @@ export function ProductView({ p }: { p: Product }) {
             <button className="btn flex-1 !h-[46px] min-w-[150px]" onClick={add}><Icon name="cart" /> Add to cart</button>
             <button className="btn btn-signal !h-[46px] flex-1 min-w-[130px]" onClick={() => { addToCart({ id: p.id, ram, storage, unit, qty }); router.push("/checkout"); }}>Buy now</button>
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            <button onClick={() => toggleWish(p.id)} className={`btn btn-line btn-sm ${wished ? "!text-signal !border-signal" : ""}`}><Icon name={wished ? "heart-fill" : "heart"} /> {wished ? "Saved" : "Wishlist"}</button>
-            <button onClick={() => toggleCompare(p.id)} className={`btn btn-line btn-sm ${cmp ? "!bg-ink !text-white" : ""}`}><Icon name="compare" /> {cmp ? "In compare" : "Compare"}</button>
+          <div className={`mt-3 grid gap-2 ${acc ? "grid-cols-1 max-w-[180px]" : "grid-cols-3"}`}>
+            {!acc && <button onClick={() => toggleWish(p.id)} className={`btn btn-line btn-sm ${wished ? "!text-signal !border-signal" : ""}`}><Icon name={wished ? "heart-fill" : "heart"} /> {wished ? "Saved" : "Wishlist"}</button>}
+            {!acc && <button onClick={() => toggleCompare(p.id)} className={`btn btn-line btn-sm ${cmp ? "!bg-ink !text-white" : ""}`}><Icon name="compare" /> {cmp ? "In compare" : "Compare"}</button>}
             <button onClick={share} className="btn btn-line btn-sm"><Icon name="share" /> Share</button>
           </div>
 
@@ -201,9 +211,18 @@ export function ProductView({ p }: { p: Product }) {
       {tab === "desc" && (
         <div className="mt-8 max-w-[820px] text-[16px] text-ink-2 leading-relaxed">
           <p className="text-ink text-lg font-semibold leading-snug">{p.blurb}</p>
+          {acc ? (
+            <>
+              <p className="mt-4">The {p.name} is a {(p.accessoryType ?? "").toLowerCase()} from {p.brand}. It is sold new with the brand warranty. If you are not sure it fits your laptop or phone, call or message the showroom and we will check with you before you order.</p>
+              {guide.length > 0 && (<><h3 className="mt-7 font-display text-xl font-bold text-ink">Good to know</h3><ul className="mt-3 space-y-2">{guide.map((g) => <li key={g} className="flex gap-3"><span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-signal" />{g}</li>)}</ul></>)}
+            </>
+          ) : (
+            <>
           <p className="mt-4">{p.name} is powered by the {p.cpu}{p.gpu ? ` with ${p.gpu} graphics` : ""}, and comes with {p.ram} GB of memory and {storageLabel(p.storage)} of storage. The {p.display} {p.panel} screen is backed by a {p.battery} battery, and the laptop weighs {p.weight} kg. It ships with {p.os}.</p>
           <h3 className="mt-7 font-display text-xl font-bold text-ink">Good for</h3>
           <ul className="mt-3 flex flex-wrap gap-2">{p.uses.map((u) => (<li key={u} className="border border-line bg-white px-3 py-1.5 text-[15px] capitalize">{u === "ultrabook" ? "Travel and ultrabook use" : u}</li>))}</ul>
+          </>
+          )}
           <h3 className="mt-7 font-display text-xl font-bold text-ink">What you get</h3>
           <ul className="mt-3 space-y-2">{[p.warranty, "Genuine product, serial number on your invoice", "Same-day delivery in Tangail, 1 to 3 days nationwide", "7-day replacement if it arrives faulty"].map((t) => (<li key={t} className="flex gap-2.5"><span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 bg-signal" />{t}</li>))}</ul>
         </div>

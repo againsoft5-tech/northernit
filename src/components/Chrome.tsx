@@ -41,7 +41,7 @@ export function CartDrawer() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
-                  <Link href={bd ? (bd.custom ? "/bundles/create" : `/bundles/${bd.slug}`) : p ? `/product/${p.slug}` : "/accessories"} onClick={() => setCartOpen(false)} className="font-semibold text-sm leading-snug hover:text-signal block min-w-0">{name}</Link>
+                  <Link href={bd ? (bd.custom ? "/bundles/create" : `/bundles/${bd.slug}`) : p ? `/product/${p.slug}` : acc ? `/accessories/${acc.slug}` : "/accessories"} onClick={() => setCartOpen(false)} className="font-semibold text-sm leading-snug hover:text-signal block min-w-0">{name}</Link>
                   <button onClick={() => removeLine(l.id, l.ram, l.storage)} aria-label="Remove from cart" title="Remove" className="shrink-0 -mt-1 -mr-1 h-8 w-8 grid place-items-center text-mute hover:text-signal-dk hover:bg-signal/10 rounded-full transition-colors"><Trash2 size={17} /></button>
                   </div>
                   {bd && <div className="text-xs text-mute mt-0.5 leading-snug">{bd.items.map((i) => i.name).join(" + ")}{bd.gifts?.length ? ` + free ${bd.gifts.map((g) => g.name).join(", ")}` : ""}</div>}
