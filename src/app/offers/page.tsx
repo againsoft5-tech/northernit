@@ -1,16 +1,24 @@
-import { ProductCard } from "@/components/ProductCard";
 import { Icon } from "@/components/Icon";
-import { products } from "@/lib/data";
-export const metadata = { title: "Offers" };
+import { OffersView } from "@/components/offers/OffersView";
+import { offers, statusOf } from "@/lib/offers";
+
+export const metadata = { title: "Offers & deals" };
+export const dynamic = "force-dynamic"; // status badges and "days left" depend on today's date
+
 export default function Page() {
-  const deals = products.filter((p) => p.oldPrice);
+  const now = Date.now();
+  const live = offers.filter((o) => statusOf(o, now) === "live").length;
   return (
     <div className="wrap py-8">
       <div className="pb-6 border-b-[1.5px] border-ink flex items-end justify-between flex-wrap gap-4">
-        <div><div className="eyebrow flex items-center gap-2 !text-signal"><Icon name="fire" /> Year-end sale</div><h1 className="font-display text-4xl md:text-6xl font-bold leading-none mt-2">Offers</h1></div>
-        <div className="bg-ink text-white px-5 py-3 text-sm">Use code <b className="font-mono text-gold">NORTH10</b> at checkout for 3% off</div>
+        <div>
+          <div className="eyebrow flex items-center gap-2 !text-signal"><Icon name="fire" /> Northern IT</div>
+          <h1 className="font-display text-4xl md:text-6xl font-bold leading-none mt-2">Offers &amp; deals</h1>
+          <p className="mt-3 text-ink-2 max-w-[60ch]">Every running campaign in one place, with its dates, terms and the laptops it covers. Tap an offer to see how to get it.</p>
+        </div>
+        <div className="bg-ink text-white px-5 py-3 text-sm rounded-[4px]"><b className="font-mono text-gold text-lg">{live}</b> offers live now</div>
       </div>
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">{deals.map((p) => (<ProductCard key={p.id} p={p} />))}</div>
+      <div className="mt-6"><OffersView offers={offers} now={now} /></div>
     </div>
   );
 }
