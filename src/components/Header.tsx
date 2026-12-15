@@ -117,11 +117,11 @@ export function Header() {
           <div className="ml-auto lg:ml-0 flex items-center gap-1 sm:gap-2">
             <button onClick={() => setMsearch((v) => !v)} className="p-2.5 hover:text-signal lg:hidden flex items-center" aria-label="Search" aria-expanded={msearch}>{msearch ? <X size={22} /> : <Icon name="search" className="!w-[23px] !h-[23px]" />}</button>
             <Link href="/offers/year-end-gaming-sale" className="group hidden lg:flex items-center gap-2 p-2.5 text-signal hover:text-white" aria-label="Year-end gaming sale" title="Year-end gaming sale"><Icon name="fire" className="!w-[22px] !h-[22px] offer-blink" /><span className="hidden xl:block text-left text-[12.5px] font-bold leading-[1.15] text-white group-hover:text-signal">Year End<span className="block text-[10.5px] font-semibold tracking-wide opacity-80">gaming sale</span></span></Link>
-            <Link href="/compare" className="relative p-2.5 hover:text-signal hidden lg:block" aria-label="Compare"><Icon name="compare" className="!w-[22px] !h-[22px]" /><Badge n={compare.length} /></Link>
-            <Link href="/wishlist" className="relative p-2.5 hover:text-signal hidden sm:block" aria-label="Wishlist"><Icon name="heart" className="!w-[22px] !h-[22px]" /><Badge n={wishlist.length} /></Link>
-            <Link href="/account" className="p-2.5 hover:text-signal hidden sm:block" aria-label="Account"><Icon name="account" className="!w-[21px] !h-[21px]" /></Link>
+            <Link href="/compare" className="relative p-2.5 hover:text-signal hidden lg:flex items-center" aria-label="Compare"><Icon name="compare" className="!w-[22px] !h-[22px]" /><Badge n={compare.length} /></Link>
+            <Link href="/wishlist" className="relative p-2.5 hover:text-signal hidden sm:flex items-center" aria-label="Wishlist"><Icon name="heart" className="!w-[22px] !h-[22px]" /><Badge n={wishlist.length} /></Link>
+            <Link href="/account" className="p-2.5 hover:text-signal hidden sm:flex items-center" aria-label="Account"><Icon name="account" className="!w-[22px] !h-[22px]" /></Link>
             <button onClick={() => setCartOpen(true)} className="relative flex items-center gap-2 p-2.5 hover:text-signal" aria-label="Cart">
-              <Icon name="cart" className="!w-[23px] !h-[23px]" /><Badge n={count} />
+              <Icon name="cart" className="!w-[22px] !h-[22px]" /><Badge n={count} />
             </button>
           </div>
         </div>
