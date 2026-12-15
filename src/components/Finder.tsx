@@ -103,7 +103,7 @@ export function Finder() {
             <div className="border border-dashed border-line p-12 text-center"><div className="font-display text-2xl font-bold">Nothing fits all of that.</div><p className="text-mute mt-2">Try a wider budget, a different screen size, or switch off a feature or two.</p><button onClick={reset} className="btn btn-sm mt-4">Start over</button></div>
           ) : res.map(({ p, why }, i) => (
             <article key={p.id} className="grid sm:grid-cols-[240px_1fr] bg-white border border-line hover:border-ink transition-colors mb-4 rise" style={{ animationDelay: `${i * 70}ms` }}>
-              <div className="bg-white p-5 relative flex items-center"><span className="absolute left-0 top-0 bg-ink text-white font-mono text-xs px-2.5 py-1.5">{i === 0 ? "TOP PICK" : `#${i + 1}`}</span><ProductArt p={p} className="w-full h-auto" /></div>
+              <Link href={`/product/${p.slug}`} aria-label={p.name} className="bg-white p-5 relative flex items-center"><span className="absolute left-0 top-0 bg-ink text-white font-mono text-xs px-2.5 py-1.5">{i === 0 ? "TOP PICK" : `#${i + 1}`}</span><ProductArt p={p} className="w-full h-auto" /></Link>
               <div className="p-5 flex flex-col">
                 <div className="eyebrow">{p.brand} · {p.series}</div>
                 <Link href={`/product/${p.slug}`} className="font-display text-2xl font-bold leading-tight hover:text-signal">{p.name}</Link>
