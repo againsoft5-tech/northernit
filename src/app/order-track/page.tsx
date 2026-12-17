@@ -206,7 +206,7 @@ function Result({ v, say }: { v: View; say: (m: string) => void }) {
                   return (
                     <li key={l.id} className="flex items-center gap-3">
                       <span className="h-12 w-14 shrink-0 bg-white border border-line p-1 grid place-items-center overflow-hidden">{it ? <ItemArt i={it} className="max-h-full" /> : null}</span>
-                      <div className="min-w-0 text-sm"><div className="font-semibold leading-snug line-clamp-2">{l.name}</div><div className="text-mute">Qty {l.qty} · {formatBDT(l.unit)}</div></div>
+                      <div className="min-w-0 text-sm"><div className="font-semibold leading-snug line-clamp-2">{l.name}</div><div className="text-mute">Qty {l.qty} · {l.unit ? formatBDT(l.unit) : "Free"}</div>{l.bundle && <div className="text-xs text-mute">From bundle: {l.bundle}</div>}</div>
                     </li>
                   );
                 })}

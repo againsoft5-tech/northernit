@@ -2,13 +2,14 @@ import { EmiBand } from "@/components/HomeParts";
 import { faq } from "@/lib/data";
 import { BankLogo } from "@/components/BankLogo";
 import { activeEmiBanks } from "@/lib/emi";
-import { itemOf } from "@/lib/bundles";
+import { bundleByKey, bundleLineId, itemOf } from "@/lib/bundles";
 const emiFaq = [
   { q: "Can I buy one product on EMI and another without EMI?", a: "Not in the same order. An order is either fully on card EMI or fully without it. Put the EMI product in one order and the other product in a second order. Your cart keeps whatever you did not tick, so you can check it out right after." },
   { q: "Can I put two products on one EMI?", a: "Yes. On this page, tick the items already in your cart and they join the same plan: one card, one bank and one tenure, with a single total to finance." },
   { q: "Can two products use different banks or different months?", a: "Each EMI order has one bank and one tenure, because it is one card swipe. If you want different plans, place them as separate orders." },
   { q: "Do I pay anything when I place an EMI order?", a: "No. You pay by card at our showroom, or when the rider delivers. The bank then converts the amount into monthly instalments." },
   { q: "Is the delivery charge part of the EMI?", a: "Yes, an EMI order goes on the card as a whole, with delivery and any coupon already counted. The total shown at checkout is what the card is charged." },
+  { q: "Can I buy a bundle on EMI?", a: "Yes. Open the bundle and tap see plans next to its EMI line. The bundle price, after its discount, is what gets financed, as one item." },
   { q: "Is there a minimum price for EMI?", a: "EMI is offered on products priced ৳5,000 and above. Your bank may also set its own minimum." },
 ];
 export const metadata = { title: "EMI" };
@@ -16,7 +17,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const q = await searchParams;
   const it = q.p ? itemOf(q.p) : null;
   const unit = Number(q.unit);
-  const item = it && unit > 0 ? { id: it.id, unit, qty: Math.min(Math.max(Number(q.qty) || 1, 1), 20), ram: Number(q.ram) || undefined, storage: Number(q.storage) || undefined } : null;
+  const bd = q.b ? bundleByKey(q.b) : null;
+  const qty = Math.min(Math.max(Number(q.qty) || 1, 1), 20);
+  const item = bd ? { id: bundleLineId(bd), unit: bd.price, qty } : it && unit > 0 ? { id: it.id, unit, qty: Math.min(Math.max(Number(q.qty) || 1, 1), 20), ram: Number(q.ram) || undefined, storage: Number(q.storage) || undefined } : null;
   return (
     <div className="wrap py-8">
       <div className="pb-6 border-b-[1.5px] border-ink"><div className="eyebrow">Pay over time</div><h1 className="font-display text-4xl md:text-6xl font-bold leading-none mt-2">EMI</h1><p className="mt-3 text-ink-2 max-w-[60ch]">Spread the cost of a laptop over 3 to 36 months on a credit card from a partner bank.</p></div>

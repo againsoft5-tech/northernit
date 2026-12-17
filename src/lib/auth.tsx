@@ -7,7 +7,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type OrderStatus = "pending" | "processing" | "completed" | "cancelled";
-export type OrderLine = { id: string; name: string; qty: number; unit: number };
+export type OrderLine = { id: string; name: string; qty: number; unit: number; bundle?: string };
 export type Order = {
   no: string; date: string; items: OrderLine[]; total: number; paid: number; status: OrderStatus;
   payment: "paid" | "partial" | "unpaid" | "refunded"; shipment: string; method: string; trx?: string;

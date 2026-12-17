@@ -6,7 +6,7 @@ import { COUPONS, accessories, byId, formatBDT } from "@/lib/data";
 import { activeEmiBanks, emiInstalment, lineKey, readEmiGroup } from "@/lib/emi";
 import { useStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
-import { bundleOfLine, itemOf } from "@/lib/bundles";
+import { bundleLines, bundleOfLine, itemOf } from "@/lib/bundles";
 
 const DISTRICTS = ["Bagerhat", "Bandarban", "Barguna", "Barishal", "Bhola", "Bogura", "Brahmanbaria", "Chandpur", "Chapainawabganj", "Chattogram", "Chuadanga", "Cox's Bazar", "Cumilla", "Dhaka", "Dinajpur", "Faridpur", "Feni", "Gaibandha", "Gazipur", "Gopalganj", "Habiganj", "Jamalpur", "Jashore", "Jhalokati", "Jhenaidah", "Joypurhat", "Khagrachhari", "Khulna", "Kishoreganj", "Kurigram", "Kushtia", "Lakshmipur", "Lalmonirhat", "Madaripur", "Magura", "Manikganj", "Meherpur", "Moulvibazar", "Munshiganj", "Mymensingh", "Naogaon", "Narail", "Narayanganj", "Narsingdi", "Natore", "Netrokona", "Nilphamari", "Noakhali", "Pabna", "Panchagarh", "Patuakhali", "Pirojpur", "Rajbari", "Rajshahi", "Rangamati", "Rangpur", "Satkhira", "Shariatpur", "Sherpur", "Sirajganj", "Sunamganj", "Sylhet", "Tangail", "Thakurgaon"];
 
@@ -69,10 +69,11 @@ export default function Page() {
     if (customer) {
       addOrder({
         no, total, method: pay === "emi" ? `Card EMI · ${bank.name} · ${plan.months} months · ${formatBDT(emiBase)}` : pay,
-        items: lines.map((l) => {
+        // a bundle is saved as its products, so the order stays complete even if the bundle is later deleted
+        items: lines.flatMap((l) => {
           const bd = bundleOfLine(l.id);
-          const it = itemOf(l.id);
-          return { id: bd ? bd.items[0].id : l.id, name: bd ? bd.name : it?.name ?? l.id, qty: l.qty, unit: l.unit };
+          if (bd) return bundleLines(bd, l.qty);
+          return [{ id: l.id, name: itemOf(l.id)?.name ?? l.id, qty: l.qty, unit: l.unit }];
         }),
       });
     }
@@ -147,7 +148,7 @@ export default function Page() {
           <div className="font-display text-2xl font-bold">Your order</div>
           <ul className="mt-4 divide-y divide-line-2 text-sm">
             {lines.map((l) => { const p = byId(l.id); const a = accessories.find((x) => x.id === l.id); return (
-              <li key={`${l.id}${l.ram}${l.storage}`} className="py-3 flex justify-between gap-3"><span>{bundleOfLine(l.id)?.name ?? p?.name ?? a?.name} <span className="text-mute">× {l.qty}</span></span><span className="font-mono">{formatBDT(l.unit * l.qty)}</span></li>
+              <li key={`${l.id}${l.ram}${l.storage}`} className="py-3 flex justify-between gap-3"><span>{bundleOfLine(l.id)?.name ?? p?.name ?? a?.name} <span className="text-mute">× {l.qty}</span>{bundleOfLine(l.id) && <span className="block mt-1 text-xs text-mute font-normal">Includes {bundleOfLine(l.id)!.items.map((x) => x.name).join(", ")}</span>}</span><span className="font-mono">{formatBDT(l.unit * l.qty)}</span></li>
             ); })}
           </ul>
           {left.length > 0 && (

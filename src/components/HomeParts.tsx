@@ -7,7 +7,7 @@ import { Icon } from "./Icon";
 import { Range } from "./Range";
 import { PriceInput } from "./PriceInput";
 import { ItemArt } from "./bundles/Parts";
-import { bundleOfLine, catalogue, itemOf } from "@/lib/bundles";
+import { bundleLineId, bundleOfLine, bundles, catalogue, itemOf } from "@/lib/bundles";
 import { useStore } from "@/lib/store";
 import { LaptopArt } from "./LaptopArt";
 import { ProductArt } from "./ProductArt";
@@ -124,9 +124,11 @@ function EmiSearch({ onPick }: { onPick: (id: string) => void }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = words.length
-    ? catalogue.filter((i) => i.price >= EMI_MIN && words.every((w) => `${i.name} ${i.tag}`.toLowerCase().includes(w))).slice(0, 6)
-    : [];
+  const rows = [
+    ...catalogue.filter((i) => i.price >= EMI_MIN).map((i) => ({ id: i.id, name: i.name, tag: i.tag, price: i.price, art: i })),
+    ...bundles.map((b) => ({ id: bundleLineId(b), name: b.name, tag: `Bundle · ${b.items.length} items`, price: b.price, art: b.items[0] })),
+  ];
+  const hits = words.length ? rows.filter((r) => words.every((w) => `${r.name} ${r.tag}`.toLowerCase().includes(w))).slice(0, 6) : [];
   return (
     <div className="relative mt-6 max-w-[420px]" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
       <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-mute pointer-events-none" />
@@ -141,7 +143,7 @@ function EmiSearch({ onPick }: { onPick: (id: string) => void }) {
           {hits.map((i) => (
             <li key={i.id}>
               <button type="button" onClick={() => { onPick(i.id); setQ(""); setOpen(false); }} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-paper focus:bg-paper outline-none">
-                <span className="h-11 w-14 shrink-0 border border-line bg-white p-0.5 grid place-items-center overflow-hidden"><ItemArt i={i} className="max-h-full" /></span>
+                <span className="h-11 w-14 shrink-0 border border-line bg-white p-0.5 grid place-items-center overflow-hidden"><ItemArt i={i.art} className="max-h-full" /></span>
                 <span className="min-w-0 flex-1"><span className="block text-sm font-semibold leading-snug truncate">{i.name}</span><span className="block text-xs text-mute">{i.tag}</span></span>
                 <span className="font-mono text-sm shrink-0">{formatBDT(i.price)}</span>
               </button>
@@ -159,14 +161,21 @@ export function EmiBand({ item: itemProp }: { item?: EmiItem | null }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false); // the product we arrived with was removed with the cross
   const pickedIt = picked ? itemOf(picked) : null;
-  const item: EmiItem | null | undefined = (dismissed ? null : itemProp) ?? (pickedIt ? { id: pickedIt.id, unit: pickedIt.price } : null);
+  const pickedBd = picked ? bundleOfLine(picked) : null;
+  const item: EmiItem | null | undefined = (dismissed ? null : itemProp) ?? (pickedIt ? { id: pickedIt.id, unit: pickedIt.price } : pickedBd ? { id: picked!, unit: pickedBd.price } : null);
   const it = item ? itemOf(item.id) : null;
+  const bd = item ? bundleOfLine(item.id) : null; // a bundle is financed as one priced product
+  const shown = it
+    ? { name: it.name, href: it.href, art: <div className="w-28"><ItemArt i={it} /></div> }
+    : bd
+      ? { name: bd.name, href: bd.custom ? "/bundles/create" : `/bundles/${bd.slug}`, art: <div className="flex -space-x-2">{bd.items.slice(0, 3).map((x) => (<span key={x.id} className="h-14 w-16 bg-white border border-line p-1 grid place-items-center overflow-hidden"><ItemArt i={x} className="max-h-full" /></span>))}</div> }
+      : null;
   const pick = (id: string) => {
     const o = itemOf(id), v = o?.p ? variantsFor(o.p) : null;
     setRam(v?.ram[0].gb); setStorage(v?.storage[0].gb); setOff([]); setPicked(id);
   };
   const [free, setPrice] = useState(120000);
-  const locked = !!(item && it);
+  const locked = !!(item && shown);
   // a laptop can be re-configured right here; accessories have no variants
   const vars = it?.p ? variantsFor(it.p) : null;
   const [ram, setRam] = useState(item?.ram && vars?.ram.some((x) => x.gb === item.ram) ? item.ram : vars?.ram[0].gb);
@@ -174,7 +183,7 @@ export function EmiBand({ item: itemProp }: { item?: EmiItem | null }) {
   const price = !locked ? free : vars && it?.p ? it.p.price + (vars.ram.find((x) => x.gb === ram)?.delta ?? 0) + (vars.storage.find((x) => x.gb === storage)?.delta ?? 0) : item!.unit;
   const me = { id: item?.id ?? "", ram: vars ? ram : undefined, storage: vars ? storage : undefined };
   // other things already in the cart can share this one card swipe
-  const others = locked ? cart.filter((l) => !bundleOfLine(l.id) && itemOf(l.id) && l.unit * l.qty >= EMI_MIN && lineKey(l) !== lineKey(me)) : [];
+  const others = locked ? cart.filter((l) => (itemOf(l.id) || bundleOfLine(l.id)) && l.unit * l.qty >= EMI_MIN && lineKey(l) !== lineKey(me)) : [];
   const [off, setOff] = useState<string[]>([]);
   const joined = others.filter((l) => !off.includes(lineKey(l)));
   const extra = joined.reduce((s, l) => s + l.unit * l.qty, 0);
@@ -193,13 +202,13 @@ export function EmiBand({ item: itemProp }: { item?: EmiItem | null }) {
     <div className="border-[1.5px] border-ink bg-white grid md:grid-cols-[1fr_1.4fr]">
       <div className="p-7 md:p-10 bg-brand-dk text-white">
         <div className="eyebrow !text-gold">EMI, in plain numbers</div>
-        {locked && it ? (
+        {locked && shown ? (
           <>
             <h2 className="mt-3 font-display text-3xl font-bold leading-tight">Your EMI plan</h2>
             <div className="relative mt-5 bg-white text-ink p-4 pr-11 flex gap-4 items-center">
               <button type="button" aria-label="Remove this product and pick another" title="Pick another product" onClick={() => { setPicked(null); setDismissed(true); setOff([]); }} className="absolute top-2 right-2 h-7 w-7 grid place-items-center text-mute hover:text-white hover:bg-signal"><X size={16} strokeWidth={2.4} /></button>
-              <div className="w-28 shrink-0"><ItemArt i={it} /></div>
-              <div className="min-w-0"><div className="font-bold leading-snug">{it.name}</div><div className="font-display text-xl font-bold mt-1">{formatBDT(price)}{qty > 1 && <span className="ml-2 text-sm font-mono font-normal text-mute">× {qty}</span>}</div></div>
+              <div className="shrink-0">{shown.art}</div>
+              <div className="min-w-0"><div className="font-bold leading-snug">{shown.name}</div><div className="font-display text-xl font-bold mt-1">{formatBDT(price)}{qty > 1 && <span className="ml-2 text-sm font-mono font-normal text-mute">× {qty}</span>}</div></div>
             </div>
             {vars && (
               <div className="mt-4 space-y-3">
@@ -223,7 +232,7 @@ export function EmiBand({ item: itemProp }: { item?: EmiItem | null }) {
                 <p className="text-xs text-white/60 mt-1">Tick what goes into this EMI order: one card, one bank, one plan. Unticked items stay in your cart for a separate order.</p>
                 <ul className="mt-2.5 space-y-2">
                   {others.map((l) => {
-                    const k = lineKey(l), on = !off.includes(k), o = itemOf(l.id)!;
+                    const k = lineKey(l), on = !off.includes(k), o = { name: itemOf(l.id)?.name ?? bundleOfLine(l.id)?.name ?? l.id };
                     return (
                       <li key={k}>
                         <label className="flex items-center gap-3 cursor-pointer">
@@ -237,10 +246,10 @@ export function EmiBand({ item: itemProp }: { item?: EmiItem | null }) {
                 </ul>
               </div>
             )}
-            <p className="mt-4 text-white/70 text-sm">The price follows the option you pick. Choose your bank and tenure, add it to your cart, and checkout will already have them selected.</p>
+            <p className="mt-4 text-white/70 text-sm">{bd ? "The whole bundle is financed at its bundle price. " : "The price follows the option you pick. "}Choose your bank and tenure, add it to your cart, and checkout will already have them selected.</p>
             {picked
               ? <button type="button" onClick={() => setPicked(null)} className="btn btn-line !text-white !border-white/60 hover:!bg-white hover:!text-brand-dk mt-5">Change product</button>
-              : <Link href={it.href} className="btn btn-line !text-white !border-white/60 hover:!bg-white hover:!text-brand-dk mt-5">Back to product</Link>}
+              : <Link href={shown.href} className="btn btn-line !text-white !border-white/60 hover:!bg-white hover:!text-brand-dk mt-5">Back to product</Link>}
           </>
         ) : (
           <>

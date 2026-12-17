@@ -106,3 +106,15 @@ export function bundleByKey(key: string): Bundle | null {
 }
 export const bundleLineId = (b: Bundle) => `b:${b.slug}`;
 export const bundleOfLine = (lineId: string) => (lineId.startsWith("b:") ? bundleByKey(lineId.slice(2)) : null);
+
+/** A bundle as plain product lines, for an order. The order keeps the products and their prices, not a link to
+    the bundle, so it stays complete after the bundle is deleted. The bundle discount is spread over the items
+    (the first item takes any rounding), so the lines add up to exactly the price paid. Gifts are free lines. */
+export function bundleLines(b: Bundle, qty: number): { id: string; name: string; qty: number; unit: number; bundle: string }[] {
+  const shares = b.items.map((i) => Math.round((i.price * b.price) / b.total));
+  shares[0] += b.price - shares.reduce((s, x) => s + x, 0);
+  return [
+    ...b.items.map((i, k) => ({ id: i.id, name: i.name, qty, unit: shares[k], bundle: b.name })),
+    ...(b.gifts ?? []).map((g) => ({ id: `gift:${g.id}`, name: `Free gift: ${g.name}`, qty, unit: 0, bundle: b.name })),
+  ];
+}

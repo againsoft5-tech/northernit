@@ -68,7 +68,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <s className="text-mute font-mono">{formatBDT(b.total)}</s>
               <span className="text-[13px] font-bold text-white bg-signal px-2 py-1 rounded-[3px]">Save {formatBDT(b.save)}</span>
             </div>
-            <p className="text-sm text-mute mt-2">EMI from <b className="text-ink">{formatBDT(emiMonthly(b.price, 12))}/mo</b> over 12 months</p>
+            <p className="text-sm text-mute mt-2">EMI from <b className="text-ink">{formatBDT(emiMonthly(b.price, 12))}/mo</b> over 12 months{!b.custom && <> · <Link href={`/emi?b=${b.slug}#plan`} className="underline text-ink">see plans</Link></>}</p>
           </div>
 
           {!!b.gifts?.length && (
