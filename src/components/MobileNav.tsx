@@ -46,7 +46,7 @@ export function MobileNav() {
           </span>
           Compare{dot("/compare")}
         </Link>
-        <a href="https://wa.me/8801718521216" className={`${tab} text-[#4d4d4d]`}><WaBadge size={22} />Chat</a>
+        <a href="https://wa.me/8801716680433" className={`${tab} text-[#4d4d4d]`}><WaBadge size={22} />Chat</a>
         </div>
       </div>
     </nav>

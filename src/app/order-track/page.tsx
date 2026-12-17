@@ -75,7 +75,7 @@ export default function Page() {
       {err && <p className="mt-3 text-sm text-signal font-semibold">{err}</p>}
       {!v && !err && (
         <div className="mt-8 grid sm:grid-cols-3 gap-3 text-sm">
-          {[[ClipboardCheck, "Find your number", "It is in the SMS we send right after you order, and under My account."], [Truck, "Courier details", "Once handed over you get the courier name and consignment ID."], [Headset, "Stuck?", "Call 01718-521216 or WhatsApp us, we answer from 10 am to 9 pm."]].map(([I, t, d]) => {
+          {[[ClipboardCheck, "Find your number", "It is in the SMS we send right after you order, and under My account."], [Truck, "Courier details", "Once handed over you get the courier name and consignment ID."], [Headset, "Stuck?", "Call 01716-680433 or WhatsApp us, we answer from 10 am to 9 pm."]].map(([I, t, d]) => {
             const Ic = I as typeof Truck;
             return (<div key={t as string} className="bg-white border border-line p-4"><Ic size={20} className="text-signal" /><div className="font-bold mt-2">{t as string}</div><p className="text-mute mt-1">{d as string}</p></div>);
           })}
@@ -224,7 +224,7 @@ function Result({ v, say }: { v: View; say: (m: string) => void }) {
             <div className="flex items-start gap-3"><MapPin size={18} className="text-signal shrink-0 mt-0.5" /><div><div className="font-bold">Delivery address</div><p className="text-mute mt-0.5">{o ? "As given at checkout. Tangail city is usually same or next day." : "Sign in to see the address on this order."}</p></div></div>
             <div className="flex items-start gap-3 mt-4"><ShieldCheck size={18} className="text-signal shrink-0 mt-0.5" /><div><div className="font-bold">Open before you pay</div><p className="text-mute mt-0.5">Check the laptop in front of the rider. Not right? Do not accept.</p></div></div>
             <div className="mt-4 pt-4 border-t border-line-2 flex flex-wrap gap-2">
-              <a href="tel:01718521216" className="btn btn-sm btn-line"><Headset size={14} /> Call 01718-521216</a>
+              <a href="tel:01716680433" className="btn btn-sm btn-line"><Headset size={14} /> Call 01716-680433</a>
               <Link href="/contact" className="btn btn-sm btn-line">Contact us</Link>
             </div>
           </section>

@@ -9,8 +9,7 @@ const MAP_EMBED = `https://maps.google.com/maps?q=${encodeURIComponent(MAP_QUERY
 const MAP_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAP_QUERY)}`;
 
 const phones = [
-  { name: "Mr. Islam", role: "Sales & orders", num: "+880 1718-521216", tel: "+8801718521216" },
-  { name: "Mr. Tapos", role: "Support & service", num: "+880 1716-680433", tel: "+8801716680433" },
+  { name: "Northern IT", role: "Sales, orders & support", num: "+880 1716-680433", tel: "+8801716680433" },
 ];
 
 export default function Page() {
@@ -58,7 +57,7 @@ export default function Page() {
         </div>
 
         <div className="min-w-0 space-y-6">
-          <a href="https://wa.me/8801718521216" className="flex items-center gap-4 bg-[#25D366] text-white p-5 hover:bg-[#1ebe5a] transition-colors">
+          <a href="https://wa.me/8801716680433" className="flex items-center gap-4 bg-[#25D366] text-white p-5 hover:bg-[#1ebe5a] transition-colors">
             <Icon name="whatsapp" className="!w-8 !h-8" />
             <span><span className="block font-display text-xl font-bold leading-tight">Chat on WhatsApp</span><span className="text-white/90 text-sm">Fastest way to get a price or stock check</span></span>
           </a>

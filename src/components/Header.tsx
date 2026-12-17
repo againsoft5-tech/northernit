@@ -99,13 +99,13 @@ export function Header() {
       <div className="hidden sm:block bg-[#050f17] text-white text-[12.5px]">
         <div className="wrap flex h-9 items-center justify-between gap-4">
           <div className="flex items-center gap-5 min-w-0">
-            <a href="tel:+8801718521216" className="flex items-center gap-1.5 hover:text-gold"><Phone size={13} /> <span className="font-mono">01718-521216</span></a>
+            <a href="tel:+8801716680433" className="flex items-center gap-1.5 hover:text-gold"><Phone size={13} /> <span className="font-mono">01716-680433</span></a>
             <span className="hidden md:flex items-center gap-1.5 text-white/70"><MapPin size={13} /> Showroom open daily, 10 am – 9 pm · Tangail</span>
           </div>
           <div className="flex items-center gap-5">
             <Link href="/order-track" className="hidden sm:flex items-center gap-1.5 hover:text-gold"><Icon name="track" className="invert-0" /> Order track</Link>
             <Link href="/offers" className="hidden lg:flex items-center gap-1.5 hover:text-gold"><Icon name="fire" /> Offers &amp; deals</Link>
-            <a href="https://wa.me/8801718521216" className="hidden lg:flex items-center gap-1.5 hover:text-gold"><WaBadge size={18} /> WhatsApp</a>
+            <a href="https://wa.me/8801716680433" className="hidden lg:flex items-center gap-1.5 hover:text-gold"><WaBadge size={18} /> WhatsApp</a>
           </div>
         </div>
       </div>

@@ -107,8 +107,8 @@ export default function Home() {
         <div className="bg-signal text-white p-8 md:p-12 flex flex-wrap items-center justify-between gap-6">
           <div><div className="font-display text-3xl md:text-4xl font-bold leading-tight">Need help choosing? Talk to a person.</div><p className="mt-2 text-white/85">Call or message us. We’ll answer in plain language.</p></div>
           <div className="flex gap-3 flex-wrap">
-            <a href="https://wa.me/8801718521216" className="btn !bg-[#25D366] !text-white !border-[#25D366] hover:!bg-[#1ebe5a] !h-12 !px-6 !text-[15px] shadow-lg shadow-black/15"><Icon name="whatsapp" size={22} /> Chat on WhatsApp</a>
-            <a href="tel:+8801718521216" className="btn btn-line !text-white !border-white !h-12 !px-6 !text-[15px] hover:!bg-white hover:!text-signal"><Icon name="phone" size={20} /> Call 01718-521216</a>
+            <a href="https://wa.me/8801716680433" className="btn !bg-[#25D366] !text-white !border-[#25D366] hover:!bg-[#1ebe5a] !h-12 !px-6 !text-[15px] shadow-lg shadow-black/15"><Icon name="whatsapp" size={22} /> Chat on WhatsApp</a>
+            <a href="tel:+8801716680433" className="btn btn-line !text-white !border-white !h-12 !px-6 !text-[15px] hover:!bg-white hover:!text-signal"><Icon name="phone" size={20} /> Call 01716-680433</a>
           </div>
         </div>
       </section>

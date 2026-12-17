@@ -141,7 +141,6 @@ export function Footer() {
             <span className="text-white/50">Daily 10 am – 9 pm</span>
           </address>
           <div className="mt-4 space-y-1.5 font-mono text-[14px]">
-            <a className="block hover:text-gold" href="tel:+8801718521216">+880 1718-521216</a>
             <a className="block hover:text-gold" href="tel:+8801716680433">+880 1716-680433</a>
           </div>
           <div className="eyebrow !text-white/45 mt-6 mb-2">We accept</div>
