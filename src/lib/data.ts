@@ -86,6 +86,9 @@ export const accessories: Accessory[] = [
 ];
 
 export const brands = ["Lenovo", "ASUS", "HP", "Dell", "Acer", "MSI", "Apple"];
+/** Brands in the menu with no stock yet: their page says so until products are added in the admin. */
+export const moreBrands = ["Gigabyte", "Smart", "Walton"];
+export const allBrands = [...brands, ...moreBrands];
 
 export const categories = [
   { slug: "all-laptops", title: "All Laptops", filter: {} as { uses?: Use } },

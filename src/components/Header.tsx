@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Menu, X, ChevronDown, Phone, MapPin } from "lucide-react";
 import { Icon, WaBadge } from "./Icon";
 import { Logo } from "./Logo";
-import { brands, categories, formatBDT, products, useCases } from "@/lib/data";
+import { allBrands, categories, formatBDT, products, useCases } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { AccountMenu } from "./AccountMenu";
 import { ProductArt } from "./ProductArt";
@@ -151,7 +151,7 @@ export function Header() {
               <div>
                 <div className="eyebrow mb-3">By brand</div>
                 <ul className="grid grid-cols-2 gap-y-2 text-[14.5px]">
-                  {brands.map((b) => (<li key={b}><Link onClick={() => setMega(false)} href={`/brand/${b.toLowerCase()}`} className="hover:text-signal hover:underline underline-offset-4">{b}</Link></li>))}
+                  {allBrands.map((b) => (<li key={b}><Link onClick={() => setMega(false)} href={`/brand/${b.toLowerCase()}`} className="hover:text-signal hover:underline underline-offset-4">{b}</Link></li>))}
                 </ul>
               </div>
               <div>
@@ -181,7 +181,7 @@ export function Header() {
             </div>
             <div className="p-4 pt-1">
               <div className="eyebrow mb-2">Brands</div>
-              <div className="flex flex-wrap gap-2">{brands.map((b) => (<Link key={b} onClick={() => setMobile(false)} href={`/brand/${b.toLowerCase()}`} className="px-3 py-1.5 border border-line bg-white text-sm">{b}</Link>))}</div>
+              <div className="flex flex-wrap gap-2">{allBrands.map((b) => (<Link key={b} onClick={() => setMobile(false)} href={`/brand/${b.toLowerCase()}`} className="px-3 py-1.5 border border-line bg-white text-sm">{b}</Link>))}</div>
               <div className="mt-6 grid grid-cols-3 gap-2 text-sm text-center">
                 <Link onClick={() => setMobile(false)} href="/account" className="border border-line bg-white py-3 flex flex-col items-center gap-1"><Icon name="account" /> Account</Link>
                 <Link onClick={() => setMobile(false)} href="/wishlist" className="border border-line bg-white py-3 flex flex-col items-center gap-1"><Icon name="heart" /> Wishlist</Link>

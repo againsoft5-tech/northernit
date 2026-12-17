@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, X } from "lucide-react";
@@ -97,6 +98,23 @@ function Inner({ title, intro, use, brand }: { title: string; intro?: string; us
       </Group>
     </div>
   );
+
+  // a brand or category with nothing in stock yet (products are uploaded in the admin)
+  if (base.length === 0 && !urlQ) {
+    return (
+      <div className="wrap pb-4">
+        <div className="pt-8 pb-6 border-b-[1.5px] border-ink">
+          <div className="eyebrow">{brand ? "Brand" : "Laptops"}</div>
+          <h1 className="mt-2 font-display text-4xl md:text-6xl font-bold leading-none">{title}</h1>
+        </div>
+        <div className="mt-10 border border-dashed border-line bg-white px-6 py-16 text-center">
+          <div className="font-display text-2xl font-bold">There are no products in this {brand ? "brand" : "category"} yet.</div>
+          <p className="text-mute mt-2 max-w-[48ch] mx-auto">We add new stock often. Call us and we can tell you if it is coming, or see what we have right now.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3"><Link href="/laptops" className="btn">Browse all laptops</Link><Link href="/contact" className="btn btn-line">Ask us</Link></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="wrap pb-4">

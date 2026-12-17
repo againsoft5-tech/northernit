@@ -24,7 +24,7 @@ export function CartDrawer() {
         </div>
         <div className="flex-1 overflow-y-auto">
           {cart.length === 0 ? (
-            <div className="p-8 text-center text-mute">
+            <div className="min-h-full p-8 pb-24 flex flex-col items-center justify-center text-center text-mute">
               <Icon name="cart" className="!w-10 !h-10 opacity-30" />
               <p className="mt-3">Your cart is empty.</p>
               <Link onClick={() => setCartOpen(false)} href="/laptops" className="btn btn-sm mt-5">Browse laptops</Link>
