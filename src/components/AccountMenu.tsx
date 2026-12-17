@@ -37,8 +37,8 @@ export function AccountMenu() {
             <>
               <div className="px-1 pb-3"><b className="block">Welcome to NorthernIT</b><span className="text-mute text-[13px]">Track orders, save your details and check out faster.</span></div>
               <div className="grid grid-cols-2 gap-2">
-                <Link href="/login" className="btn justify-center" onClick={drop}>Login</Link>
-                <Link href="/register" className="btn btn-line justify-center" onClick={drop}>Register</Link>
+                <Link href="/login" className="btn btn-sm justify-center" onClick={drop}>Login</Link>
+                <Link href="/register" className="btn btn-sm btn-line justify-center" onClick={drop}>Register</Link>
               </div>
               <p className="text-[12.5px] text-mute mt-2.5 text-center">New here? Registration takes 30 seconds.</p>
             </>
