@@ -117,7 +117,7 @@ export function ProductTabs() {
   );
 }
 
-type EmiItem = { id: string; unit: number; ram?: number; storage?: number };
+type EmiItem = { id: string; unit: number; qty?: number; ram?: number; storage?: number };
 
 /** Type a product name, pick it, and the EMI band switches to that product. */
 function EmiSearch({ onPick }: { onPick: (id: string) => void }) {
@@ -178,11 +178,12 @@ export function EmiBand({ item: itemProp }: { item?: EmiItem | null }) {
   const [off, setOff] = useState<string[]>([]);
   const joined = others.filter((l) => !off.includes(lineKey(l)));
   const extra = joined.reduce((s, l) => s + l.unit * l.qty, 0);
-  const fin = price + extra;
+  const qty = item?.qty ?? 1; // quantity chosen on the product page
+  const fin = price * qty + extra;
   const hold = () => {
     const group: EmiGroup = { bankId, months: plan.months, lines: [lineKey(me), ...joined.map(lineKey)] };
     sessionStorage.setItem(EMI_KEY, JSON.stringify(group));
-    addToCart({ ...me, unit: price });
+    addToCart({ ...me, unit: price, qty });
   };
   const [bankId, setBankId] = useState(activeEmiBanks.find((b) => b.slug === "brac-bank")?.id ?? activeEmiBanks[0].id);
   const bank = activeEmiBanks.find((b) => b.id === bankId)!;
@@ -198,7 +199,7 @@ export function EmiBand({ item: itemProp }: { item?: EmiItem | null }) {
             <div className="relative mt-5 bg-white text-ink p-4 pr-11 flex gap-4 items-center">
               <button type="button" aria-label="Remove this product and pick another" title="Pick another product" onClick={() => { setPicked(null); setDismissed(true); setOff([]); }} className="absolute top-2 right-2 h-7 w-7 grid place-items-center text-mute hover:text-white hover:bg-signal"><X size={16} strokeWidth={2.4} /></button>
               <div className="w-28 shrink-0"><ItemArt i={it} /></div>
-              <div className="min-w-0"><div className="font-bold leading-snug">{it.name}</div><div className="font-display text-xl font-bold mt-1">{formatBDT(price)}</div></div>
+              <div className="min-w-0"><div className="font-bold leading-snug">{it.name}</div><div className="font-display text-xl font-bold mt-1">{formatBDT(price)}{qty > 1 && <span className="ml-2 text-sm font-mono font-normal text-mute">× {qty}</span>}</div></div>
             </div>
             {vars && (
               <div className="mt-4 space-y-3">
@@ -258,7 +259,7 @@ export function EmiBand({ item: itemProp }: { item?: EmiItem | null }) {
         {locked ? (
           <>
           <div className="mt-5 flex justify-between items-baseline"><span className="eyebrow">{extra > 0 ? "Total to finance" : "Product price"}</span><span className="font-display text-3xl font-bold">{formatBDT(fin)}</span></div>
-          {extra > 0 && <div className="text-xs text-mute text-right mt-0.5">This product {formatBDT(price)} + {joined.length} from your cart {formatBDT(extra)}</div>}
+          {extra > 0 && <div className="text-xs text-mute text-right mt-0.5">This product {formatBDT(price * qty)} + {joined.length} from your cart {formatBDT(extra)}</div>}
           </>
         ) : (
           <>

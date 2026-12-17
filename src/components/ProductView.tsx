@@ -156,11 +156,12 @@ export function ProductView({ p }: { p: Product }) {
           ) : <ShortSpecs p={p} ram={ram} storage={storage} className="mt-4 space-y-2 text-[15px]" />}
 
           <div className="mt-6 flex items-baseline gap-3 flex-wrap">
-            <span className="font-display text-[clamp(1.75rem,_1.4565rem_+_1.304vw,_2.5rem)] font-bold leading-none">{formatBDT(unit)}</span>
-            {old > 0 && <span className="text-lg text-mute line-through">{formatBDT(old)}</span>}
-            {old > 0 && <span className="font-mono text-xs bg-signal text-white px-2 py-1">SAVE {formatBDT(old - unit)}</span>}
+            <span className="font-display text-[clamp(1.75rem,_1.4565rem_+_1.304vw,_2.5rem)] font-bold leading-none">{formatBDT(unit * qty)}</span>
+            {qty > 1 && <span className="text-sm text-mute font-mono">{qty} × {formatBDT(unit)}</span>}
+            {old > 0 && <span className="text-lg text-mute line-through">{formatBDT(old * qty)}</span>}
+            {old > 0 && <span className="font-mono text-xs bg-signal text-white px-2 py-1">SAVE {formatBDT((old - unit) * qty)}</span>}
           </div>
-          {unit >= 5000 && <div className="mt-2 text-sm text-ink-2 border-l-[3px] border-brand pl-3">EMI from <b>{formatBDT(emiMonthly(unit, 12))}</b>/month for 12 months · <Link href={`/emi?p=${p.id}&unit=${unit}${ram ? `&ram=${ram}` : ""}${storage ? `&storage=${storage}` : ""}#plan`} className="underline">see plans</Link></div>}
+          {unit >= 5000 && <div className="mt-2 text-sm text-ink-2 border-l-[3px] border-brand pl-3">EMI from <b>{formatBDT(emiMonthly(unit * qty, 12))}</b>/month for 12 months · <Link href={`/emi?p=${p.id}&unit=${unit}${qty > 1 ? `&qty=${qty}` : ""}${ram ? `&ram=${ram}` : ""}${storage ? `&storage=${storage}` : ""}#plan`} className="underline">see plans</Link></div>}
 
           {!acc && <div className="mt-7 space-y-5">
             <div>

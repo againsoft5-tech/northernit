@@ -16,7 +16,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const q = await searchParams;
   const it = q.p ? itemOf(q.p) : null;
   const unit = Number(q.unit);
-  const item = it && unit > 0 ? { id: it.id, unit, ram: Number(q.ram) || undefined, storage: Number(q.storage) || undefined } : null;
+  const item = it && unit > 0 ? { id: it.id, unit, qty: Math.min(Math.max(Number(q.qty) || 1, 1), 20), ram: Number(q.ram) || undefined, storage: Number(q.storage) || undefined } : null;
   return (
     <div className="wrap py-8">
       <div className="pb-6 border-b-[1.5px] border-ink"><div className="eyebrow">Pay over time</div><h1 className="font-display text-4xl md:text-6xl font-bold leading-none mt-2">EMI</h1><p className="mt-3 text-ink-2 max-w-[60ch]">Spread the cost of a laptop over 3 to 36 months on a credit card from a partner bank.</p></div>
